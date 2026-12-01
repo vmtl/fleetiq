@@ -101,7 +101,7 @@ Ford E-Series,Box-truck capable chassis,2021,Engine stalls / loses power,4,4,3,4
 Ford E-Series,Box-truck capable chassis,2021,Brake malfunction / reduced braking,3,3,1,3,1.0,22000,0,100.0,33.3,100.0
 Ford E-Series,Box-truck capable chassis,2021,Engine misfire / rough running,1,1,0,1,5.0,,0,100.0,0.0,100.0
 Ford E-Series,Box-truck capable chassis,2021,Steering assist / control failure,1,1,0,1,2.0,,0,100.0,0.0,100.0
-Ford E-Series,Box-truck capable chassis,2022,Unspecified / manual review,21,0,1,21,2.0,6300,0,0.0,4.8,100.0
+Ford E-Series,Box-truck capable chassis,2022,Unspecified / manual review,22,0,1,22,2.0,6300,0,0.0,4.5,100.0
 Ford E-Series,Box-truck capable chassis,2022,Sensor / warning / diagnostic,6,2,6,6,1.0,9330,1,33.3,100.0,100.0
 Ford E-Series,Box-truck capable chassis,2022,Engine stalls / loses power,4,4,3,4,2.0,12750,1,100.0,75.0,100.0
 Ford E-Series,Box-truck capable chassis,2022,Engine misfire / rough running,2,2,1,2,2.5,38000,1,100.0,50.0,100.0
@@ -295,14 +295,14 @@ Ford Transit,Full-size cargo van,2018,Transmission failure / loss of drive,1,1,0
 Ford Transit,Full-size cargo van,2018,Turbocharger / boost system,1,1,1,1,2.0,78000,0,100.0,100.0,100.0
 Ford Transit,Full-size cargo van,2018,Unexpected acceleration / throttle,1,1,0,1,7.0,,0,100.0,0.0,100.0
 Ford Transit,Full-size cargo van,2018,Vehicle fire / smoke,1,1,0,1,5.0,,0,100.0,0.0,100.0
-Ford Transit,Full-size cargo van,2019,Unspecified / manual review,30,0,15,30,4.0,40000,0,0.0,50.0,100.0
+Ford Transit,Full-size cargo van,2019,Unspecified / manual review,31,0,15,31,4.0,40000,0,0.0,48.4,100.0
 Ford Transit,Full-size cargo van,2019,Sensor / warning / diagnostic,3,1,2,3,5.0,119000,0,33.3,66.7,100.0
 Ford Transit,Full-size cargo van,2019,Airbag / restraint malfunction,2,2,0,2,6.0,,0,100.0,0.0,100.0
 Ford Transit,Full-size cargo van,2019,Engine stalls / loses power,2,2,1,2,3.0,15000,0,100.0,50.0,100.0
 Ford Transit,Full-size cargo van,2019,ABS / stability control malfunction,1,1,0,1,4.0,,0,100.0,0.0,100.0
 Ford Transit,Full-size cargo van,2019,Brake malfunction / reduced braking,1,1,0,1,5.0,,0,100.0,0.0,100.0
 Ford Transit,Full-size cargo van,2019,Engine overheating,1,1,0,1,4.0,,0,100.0,0.0,100.0
-Ford Transit,Full-size cargo van,2020,Unspecified / manual review,66,0,16,66,3.0,3495,0,0.0,24.2,100.0
+Ford Transit,Full-size cargo van,2020,Unspecified / manual review,67,0,16,67,3.0,3495,0,0.0,23.9,100.0
 Ford Transit,Full-size cargo van,2020,Sensor / warning / diagnostic,7,3,6,7,4.0,60000,0,42.9,85.7,100.0
 Ford Transit,Full-size cargo van,2020,Engine overheating,3,3,0,3,4.0,,0,100.0,0.0,100.0
 Ford Transit,Full-size cargo van,2020,Engine stalls / loses power,3,3,1,3,5.0,50,0,100.0,33.3,100.0
@@ -344,6 +344,7 @@ Ford Transit,Full-size cargo van,2025,Unspecified / manual review,3,0,0,3,1.0,,0
 Ford Transit,Full-size cargo van,2025,Battery / high voltage system,1,1,0,1,0.0,,0,100.0,0.0,100.0
 Ford Transit,Full-size cargo van,2026,Unspecified / manual review,5,0,1,5,0.0,49,0,0.0,20.0,100.0
 Ford Transit,Full-size cargo van,2026,Brake malfunction / reduced braking,1,1,0,1,0.0,,0,100.0,0.0,100.0
+Ford Transit,Full-size cargo van,2026,Engine stalls / loses power,1,1,0,1,0.0,,0,100.0,0.0,100.0
 Ford Transit Connect,Compact cargo van,2015,Unspecified / manual review,52,0,34,52,5.0,77000,0,0.0,65.4,100.0
 Ford Transit Connect,Compact cargo van,2015,Door / latch malfunction,4,4,3,4,5.5,29120,0,100.0,75.0,100.0
 Ford Transit Connect,Compact cargo van,2015,Engine overheating,2,2,2,2,6.0,124500,0,100.0,100.0,100.0
@@ -596,6 +597,7 @@ Mercedes Sprinter,Full-size cargo van,2025,Unspecified / manual review,3,0,0,3,1
 Mercedes Sprinter,Full-size cargo van,2025,Engine stalls / loses power,1,1,1,1,1.0,71599,1,100.0,100.0,100.0
 Mercedes Sprinter,Full-size cargo van,2025,Loss of propulsion / reduced power,1,1,1,1,1.0,71599,1,100.0,100.0,100.0
 Mercedes Sprinter,Full-size cargo van,2025,Transmission failure / loss of drive,1,1,1,1,1.0,71599,1,100.0,100.0,100.0
+Mercedes Sprinter,Full-size cargo van,2026,Emissions / DEF / DPF,1,1,0,1,0.0,,0,100.0,0.0,100.0
 Mercedes eSprinter,Electric cargo van,2024,Unspecified / manual review,2,0,1,2,2.0,22000,0,0.0,50.0,100.0
 Nissan NV,Full-size cargo van,2015,Unspecified / manual review,6,0,6,6,3.0,47500,0,0.0,100.0,100.0
 Nissan NV,Full-size cargo van,2016,Unspecified / manual review,13,0,7,13,4.0,23000,0,0.0,53.8,100.0
@@ -729,16 +731,18 @@ Ram ProMaster,Full-size cargo van,2017,Engine misfire / rough running,2,2,1,2,5.
 Ram ProMaster,Full-size cargo van,2017,Cooling system / coolant leak,1,1,0,1,7.0,,0,100.0,0.0,100.0
 Ram ProMaster,Full-size cargo van,2017,Electrical power / battery / charging,1,1,0,1,8.0,,0,100.0,0.0,100.0
 Ram ProMaster,Full-size cargo van,2017,Engine oil leak / consumption,1,1,1,1,4.0,81000,0,100.0,100.0,100.0
+Ram ProMaster,Full-size cargo van,2017,Fuel leak / fuel system,1,1,1,1,9.0,89186,0,100.0,100.0,100.0
+Ram ProMaster,Full-size cargo van,2017,Fuel odor / possible leak,1,1,1,1,9.0,89186,0,100.0,100.0,100.0
 Ram ProMaster,Full-size cargo van,2017,Headlights / exterior lights malfunction,1,1,1,1,2.0,22000,0,100.0,100.0,100.0
 Ram ProMaster,Full-size cargo van,2017,Steering assist / control failure,1,1,0,1,8.0,,0,100.0,0.0,100.0
 Ram ProMaster,Full-size cargo van,2017,Transmission failure / loss of drive,1,1,0,1,8.0,,0,100.0,0.0,100.0
 Ram ProMaster,Full-size cargo van,2017,Transmission slipping / shifting,1,1,1,1,2.0,24000,0,100.0,100.0,100.0
 Ram ProMaster,Full-size cargo van,2017,Water intrusion / electrical damage,1,1,0,1,8.0,,0,100.0,0.0,100.0
 Ram ProMaster,Full-size cargo van,2018,Unspecified / manual review,26,0,11,26,3.5,4000,1,0.0,42.3,100.0
+Ram ProMaster,Full-size cargo van,2018,Sensor / warning / diagnostic,4,2,2,4,5.0,98250,0,50.0,50.0,100.0
 Ram ProMaster,Full-size cargo van,2018,Engine overheating,3,3,1,3,5.0,32584,0,100.0,33.3,100.0
-Ram ProMaster,Full-size cargo van,2018,Sensor / warning / diagnostic,3,1,1,3,4.0,96500,0,33.3,33.3,100.0
+Ram ProMaster,Full-size cargo van,2018,Engine stalls / loses power,3,3,1,3,4.0,100000,0,100.0,33.3,100.0
 Ram ProMaster,Full-size cargo van,2018,Engine misfire / rough running,2,2,1,2,3.5,99000,0,100.0,50.0,100.0
-Ram ProMaster,Full-size cargo van,2018,Engine stalls / loses power,2,2,0,2,4.0,,0,100.0,0.0,100.0
 Ram ProMaster,Full-size cargo van,2018,Cooling system / coolant leak,1,1,1,1,8.0,32584,0,100.0,100.0,100.0
 Ram ProMaster,Full-size cargo van,2018,Door / latch malfunction,1,1,1,1,2.0,38360,0,100.0,100.0,100.0
 Ram ProMaster,Full-size cargo van,2018,Electrical power / battery / charging,1,1,1,1,3.0,7500,0,100.0,100.0,100.0
