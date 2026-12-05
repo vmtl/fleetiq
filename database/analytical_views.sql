@@ -18,3 +18,10 @@ CREATE VIEW fact_maintenance AS SELECT * FROM stage_maintenance_schedules;
 CREATE VIEW fact_maintenance_cost AS SELECT * FROM stage_maintenance_cost_refs;
 CREATE VIEW fact_repair_cost AS SELECT * FROM stage_repair_costs;
 CREATE VIEW dim_component AS SELECT DISTINCT component FROM bridge_complaint_component;
+
+-- Raw receipt dates preserve the existing age-comparison cohort semantics.
+CREATE VIEW complaint_age_observations AS
+SELECT DISTINCT vehicle, cast(model_year AS INTEGER) AS model_year, odi_number,
+ year(try_strptime(date_received,'%Y%m%d')) - cast(model_year AS INTEGER) AS approx_age,
+ year(try_strptime(date_received,'%Y%m%d')) AS receipt_year
+FROM stage_complaints WHERE odi_number IS NOT NULL AND vehicle IS NOT NULL;

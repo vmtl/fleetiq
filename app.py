@@ -21,6 +21,7 @@ from vehicle_report import render_vehicle_report
 from fleet_workspace import render_fleet_workspace
 from business_economics import render_profitability, render_prediction_readiness
 from decision_support_ui import render_procurement, render_break_even
+from advanced_analytics_ui import render_maintenance_budget, render_downtime, render_fleet_expansion
 from age_comparison import render_age_matched_comparison
 from normalized_overview import render_normalized_overview, render_tab_sales_context, normalized_component_chart, eligible_sales
 
@@ -315,7 +316,7 @@ with overview_tab:
     st.caption("Primary comparison: NHTSA reports received per 1,000 U.S. vehicles sold over the selected calendar-year period.")
     render_normalized_overview(complaints, DATA_DIR, key_prefix="compare")
     st.divider()
-    render_age_matched_comparison(complaints, NEON_PALETTE)
+    render_age_matched_comparison(complaints, NEON_PALETTE, DATA_DIR)
     with st.expander("Underlying complaint counts and model-year trends", expanded=False):
         st.markdown("#### Total complaints in selected model years")
         totals = (
@@ -1425,11 +1426,13 @@ with repair_tab:
     render_tab_sales_context(complaints, DATA_DIR, selected_vehicles)
     st.divider()
     render_repair_cost_tab(DATA_DIR)
+    render_downtime(DATA_DIR)
 
 with maintenance_tab:
     render_tab_sales_context(complaints, DATA_DIR, selected_vehicles)
     st.divider()
     render_maintenance_tab(DATA_DIR)
+    render_maintenance_budget(DATA_DIR)
 
 
 with recalls_tab:
@@ -1456,4 +1459,5 @@ with fleet_tab:
     st.divider()
     render_profitability()
     render_break_even()
+    render_fleet_expansion()
     render_prediction_readiness()

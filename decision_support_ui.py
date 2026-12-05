@@ -4,6 +4,7 @@ import pandas as pd
 import streamlit as st
 from decision_support import horizon_comparison, sensitivity_grid, route_break_even, procurement_evidence
 from snapshot_access import read_reference
+from advanced_analytics import rank_procurement
 
 VANS=("Ford Transit","Ram ProMaster","Mercedes Sprinter","Chevrolet Express")
 
@@ -52,6 +53,15 @@ def render_procurement(data_dir, complaints):
         try:
             table=horizon_comparison(shared,candidates)
             st.dataframe(table,hide_index=True)
+            st.markdown("##### Procurement constraints")
+            a,b,c,d=st.columns(4)
+            rank_year=a.radio("Ranking horizon",[3,5],key="ab_rank_year")
+            cap=b.number_input("Maximum purchase ($)",0.,300000.,50000.,key="ab_rank_cap")
+            annual=c.number_input("Maximum annual cost ($)",0.,1000000.,30000.,key="ab_rank_annual")
+            minimum=d.number_input("Minimum MPG",0.,100.,10.,key="ab_rank_mpg")
+            ranking=rank_procurement(shared,candidates,years=rank_year,max_purchase=cap,max_annual=annual,min_mpg=minimum)
+            st.dataframe(ranking,hide_index=True)
+            st.caption("Feasible candidates ranked by scenario term cost only; ties share rank. This is not a reliability or investment recommendation.")
             st.download_button("Download procurement assumptions and scenarios",
                 pd.DataFrame([{**{"Vehicle":v},**shared,**cfg["annual"],**{k:x for k,x in cfg.items() if k!="annual"}} for v,cfg in candidates.items()]).merge(table,on="Vehicle").to_csv(index=False),
                 "fleetiq_procurement.csv","text/csv",key="ds_export")

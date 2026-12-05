@@ -6,9 +6,10 @@ approximate; actual manufacture, sale, and in-service dates are unknown.
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from snapshot_access import age_cohort_counts
 
 
-def render_age_matched_comparison(complaints, palette=None):
+def render_age_matched_comparison(complaints, palette=None, data_dir=None):
     st.markdown("#### Age-matched complaint comparison")
     st.caption(
         "Compare complaints at the same approximate vehicle age and model years. "
@@ -68,11 +69,10 @@ def render_age_matched_comparison(complaints, palette=None):
     ].copy()
     # Avoid counting multiple component rows as multiple complaints.
     unique = subset.drop_duplicates(["vehicle", "model_year", "odi_number", "approx_age"])
-    age_counts = (
-        unique.groupby(["vehicle", "approx_age"])["odi_number"]
-        .nunique().unstack("vehicle")
-        .reindex(range(max_age + 1))
-    )
+    cohort=age_cohort_counts(data_dir,complaints,selected,*year_range,max_age,latest_year)
+    age_counts=cohort.pivot(index="approx_age",columns="vehicle",values="reports").reindex(range(max_age+1)) if not cohort.empty else pd.DataFrame(index=range(max_age+1))
+    st.caption("SQL-backed counts with CSV fallback. Reporting model-year coverage is not proof of a complete registered-vehicle population.")
+    st.dataframe(cohort.rename(columns={"approx_age":"Approximate age","reports":"Distinct reports","reporting_model_years":"Model years with reports"}),hide_index=True)
     fig = go.Figure()
     colors = palette or ["#00F5D4", "#E879F9", "#00BFFF", "#FBBF24", "#FF5277", "#B4F000"]
     for i, vehicle in enumerate(selected):

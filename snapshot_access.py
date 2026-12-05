@@ -98,3 +98,24 @@ def sales_totals(directory,start,end):
 def report_counts(directory,start,end,complaints):
     # The caller may supply a filtered cohort; preserve that scope in pandas.
     return complaints.groupby("vehicle").odi_number.nunique()
+
+def age_cohort_counts(directory, complaints, vehicles, start, end, max_age, cutoff_year):
+    if start>end or max_age<0 or end+max_age>=cutoff_year:
+        raise ValueError("Incomplete or invalid age observation window")
+    db=_database(directory,snapshot_version(directory)) if directory is not None else None
+    if db:
+        try:
+            from data_access import age_cohort_counts as sql_counts
+            return sql_counts(db,vehicles,start,end,max_age,cutoff_year)
+        except Exception as exc:
+            if os.environ.get("FLEETIQ_BACKEND")=="strict":
+                raise
+            LOG.warning("Age cohort query failed; using pandas: %s",exc)
+    c=complaints.copy()
+    c["model_year"]=pd.to_numeric(c.model_year,errors="coerce")
+    c["receipt_year"]=pd.to_datetime(c.received_date,errors="coerce").dt.year
+    c["approx_age"]=c.receipt_year-c.model_year
+    c=c.loc[c.vehicle.isin(vehicles)&c.model_year.between(start,end)&
+            c.approx_age.between(0,max_age)&c.receipt_year.lt(cutoff_year)&c.odi_number.notna()]
+    return c.groupby(["vehicle","approx_age"],as_index=False).agg(
+        reports=("odi_number","nunique"),reporting_model_years=("model_year","nunique")).sort_values(["vehicle","approx_age"]).reset_index(drop=True)
