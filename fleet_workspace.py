@@ -12,6 +12,7 @@ from pathlib import Path
 from service_alerts import mileage_alerts
 
 import pandas as pd
+from snapshot_access import read_reference, snapshot_version, backend_status
 import streamlit as st
 
 VEHICLES = ("Ford Transit", "Ram ProMaster", "Mercedes Sprinter", "Chevrolet Express")
@@ -278,7 +279,7 @@ def render_fleet_workspace() -> None:
                 value=False, key="fleet_alert_severe",
             )
             try:
-                catalog = pd.read_csv(
+                catalog = read_reference(
                     Path(__file__).resolve().parent / "data" / "maintenance_schedules.csv"
                 )
                 alerts = mileage_alerts(assets, services, catalog, int(threshold), severe)

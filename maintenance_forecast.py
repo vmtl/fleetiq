@@ -10,6 +10,7 @@ from pathlib import Path
 import math
 
 import pandas as pd
+from snapshot_access import read_reference, snapshot_version, backend_status
 import plotly.graph_objects as go
 import streamlit as st
 import streamlit.components.v1 as st_components
@@ -232,19 +233,17 @@ def cutaway_complaint_metrics(complaints: pd.DataFrame, vehicle: str,
     return lookup, int(total)
 
 
-@st.cache_data(show_spinner=False)
 def load_heatmap_complaints(path: str, mtime: int) -> pd.DataFrame:
     """Load actual NHTSA component rows, never symptom-keyword summaries."""
-    return pd.read_csv(
+    return read_reference(
         path,
         dtype={"odi_number": "string"},
         usecols=["vehicle", "model_year", "odi_number", "component"],
         low_memory=False,
     )
 
-@st.cache_data(show_spinner=False)
 def load_maintenance_prices(path: str, mtime: int) -> pd.DataFrame:
-    return validate_maintenance_costs(pd.read_csv(path))
+    return validate_maintenance_costs(read_reference(path))
 
 
 def render_forecast_overview(data_dir: Path, selected: pd.DataFrame,

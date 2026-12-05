@@ -8,6 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pandas as pd
+from snapshot_access import read_reference, snapshot_version, backend_status
 import plotly.express as px
 import streamlit as st
 from maintenance_forecast import render_forecast_overview
@@ -130,14 +131,12 @@ def complaint_timing_evidence(frame: pd.DataFrame, vehicle: str,
     return subset
 
 
-@st.cache_data(show_spinner=False)
 def load_schedule(path: str, updated_ns: int) -> pd.DataFrame:
-    return validate_schedule(pd.read_csv(path))
+    return validate_schedule(read_reference(path))
 
 
-@st.cache_data(show_spinner=False)
 def load_problem_summary(path: str, updated_ns: int) -> pd.DataFrame:
-    return pd.read_csv(path, low_memory=False)
+    return read_reference(path, low_memory=False)
 
 
 def render_maintenance_tab(data_dir: Path) -> None:
@@ -370,7 +369,7 @@ def render_maintenance_tab(data_dir: Path) -> None:
         repair_catalog_path = data_dir / "repair_costs.csv"
         if repair_catalog_path.exists():
             try:
-                references = pd.read_csv(repair_catalog_path)
+                references = read_reference(repair_catalog_path)
                 needed = {
                     "vehicle", "related_reported_issue", "repair_operation",
                     "low_usd", "high_usd", "source_url",

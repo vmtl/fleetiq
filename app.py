@@ -7,6 +7,7 @@ Raw complaint counts are not vehicle failure or reliability rates.
 from pathlib import Path
 
 import pandas as pd
+from snapshot_access import read_reference, snapshot_version, backend_status
 import streamlit as st
 import plotly.express as px
 import plotly.graph_objects as go
@@ -115,10 +116,9 @@ def neon_line(data, x_label=None, y_label=None):
 
 
 
-@st.cache_data(show_spinner=False)
 def load_data(summary_mtime, complaints_mtime):
-    summary = pd.read_csv(DATA_DIR / "summary.csv")
-    complaints = pd.read_csv(
+    summary = read_reference(DATA_DIR / "summary.csv")
+    complaints = read_reference(
         DATA_DIR / "complaints.csv", dtype={"odi_number": "string"}
     )
     required_summary = {
@@ -185,6 +185,7 @@ st.markdown("""
 
 st.title("🚐 FleetIQ")
 st.subheader("Commercial Vehicle Research & Fleet Planning")
+st.caption("Analytical backend: " + backend_status(DATA_DIR))
 st.caption(
     "Explore documented issues, OEM maintenance, recall campaigns, vehicle reports, " 
     "and illustrative business costs. NHTSA counts describe reported complaints, "
@@ -551,9 +552,8 @@ with detail_tab:
 
 # The enriched dataset is produced by analyze_complaints.py, not by app.py.
 # Keep the original NHTSA complaint archive unchanged.
-@st.cache_data(show_spinner=False)
 def load_problem_analysis(file_mtime):
-    analysis = pd.read_csv(
+    analysis = read_reference(
         DATA_DIR / "problem_analysis.csv",
         dtype={"odi_number": "string"},
         low_memory=False,
@@ -943,7 +943,7 @@ with sales_tab:
         st.warning("Cleaned sales data is missing. Run `python clean_sales.py`.")
     else:
         try:
-            sales = pd.read_csv(sales_path)
+            sales = read_reference(sales_path)
             missing_columns = sales_required - set(sales.columns)
             if missing_columns:
                 st.error(

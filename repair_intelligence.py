@@ -9,6 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pandas as pd
+from snapshot_access import read_reference, snapshot_version, backend_status
 import plotly.express as px
 import streamlit as st
 
@@ -75,14 +76,12 @@ def reported_issue_evidence(summary: pd.DataFrame, vehicle: str,
     return subset.sort_values("unique_complaints", ascending=False)
 
 
-@st.cache_data(show_spinner=False)
 def load_repair_catalog(path: str, modified_time: int) -> pd.DataFrame:
-    return validate_repair_catalog(pd.read_csv(path))
+    return validate_repair_catalog(read_reference(path))
 
 
-@st.cache_data(show_spinner=False)
 def load_repair_issue_summary(path: str, modified_time: int) -> pd.DataFrame:
-    return pd.read_csv(path)
+    return read_reference(path)
 
 
 def render_repair_cost_tab(data_dir: Path) -> None:

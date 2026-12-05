@@ -30,11 +30,15 @@ jobs:
       - run: pip install -r requirements-v2.txt
       - run: python -m pytest -q
       - run: python -m database.build_database --output /tmp/fleetiq.duckdb
-      - name: Existing application smoke test
+      - name: Existing application smoke test (strict DuckDB and CSV fallback)
         run: |
           python - <<'PY'
           from streamlit.testing.v1 import AppTest
-          app = AppTest.from_file('app.py', default_timeout=90).run()
-          assert not app.exception, app.exception
-          assert len(app.tabs)==14
+          import os
+          for backend in ('strict','csv'):
+              os.environ['FLEETIQ_BACKEND']=backend
+              app = AppTest.from_file('app.py', default_timeout=180).run()
+              assert not app.exception, app.exception
+              assert len(app.tabs)==14
+              assert any(('Analytical backend: DuckDB' if backend=='strict' else 'Analytical backend: CSV fallback') in c.value for c in app.caption)
           PY

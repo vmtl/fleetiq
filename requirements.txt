@@ -1,5 +1,5 @@
-
 streamlit
 pandas
 requests
 plotly
+duckdb==1.4.3
