@@ -18,14 +18,25 @@ def expected_labels():
     return [*SECTIONS,*(panel for panels in SECTIONS.values() for panel in panels)]
 
 def create_navigation():
-    outer=dict(zip(SECTIONS,st.tabs(list(SECTIONS))))
-    inner={}
-    for section,panels in SECTIONS.items():
-        if panels:
-            with outer[section]:
-                inner.update(zip(panels,st.tabs(list(panels))))
-    return outer,inner
+    """Render only the selected workstream and panel; no eager hidden tabs."""
+    st.sidebar.header("Workspace navigation")
+    section=st.sidebar.radio("Section",list(SECTIONS),key="nav_section")
+    panels=SECTIONS[section]
+    panel=st.sidebar.radio("Feature",panels,key="nav_panel_"+section) if panels else section
+    return panel
 
 def assert_navigation(app):
-    labels=[tab.label for tab in app.tabs]
-    assert Counter(labels)==Counter(expected_labels()), labels
+    section=app.sidebar.radio(key="nav_section")
+    assert list(section.options)==list(SECTIONS), section.options
+    assert not app.exception, app.exception
+
+def visit(app,section,panel=None):
+    app.sidebar.radio(key="nav_section").set_value(section).run()
+    assert not app.exception, app.exception
+    if SECTIONS[section]:
+        control=app.sidebar.radio(key="nav_panel_"+section)
+        assert list(control.options)==list(SECTIONS[section])
+        if panel is not None:
+            control.set_value(panel).run()
+            assert not app.exception, app.exception
+    return app

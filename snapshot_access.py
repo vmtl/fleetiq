@@ -5,6 +5,7 @@ import io
 import logging
 import os
 import tempfile
+from functools import lru_cache
 import pandas as pd
 import streamlit as st
 
@@ -15,18 +16,31 @@ PUBLIC = frozenset(("complaints","summary","problem_analysis","problem_summary",
 META = ("refresh_status.json","data_quality.json","sales_quality_report.json")
 ROOT = Path(__file__).resolve().parent
 
+@lru_cache(maxsize=128)
+def _digest_file(path, signature):
+    # Cache by filesystem identity, size and nanosecond modification/change time.
+    # The builder still independently hashes source bytes before and after build.
+    return hashlib.sha256(Path(path).read_bytes()).digest()
+
+def _signature(path):
+    try:
+        s=path.stat()
+        return (s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
+    except FileNotFoundError:
+        return None
+
 def snapshot_version(data_dir):
     root=Path(data_dir)
+    paths=[root/name for name in sorted([*(x+".csv" for x in PUBLIC),*META])]
+    paths.extend(ROOT/"database"/name for name in ("analytical_schema.sql","analytical_views.sql","build_database.py"))
     digest=hashlib.sha256()
-    for name in sorted([*(x+".csv" for x in PUBLIC),*META]):
-        p=root/name
-        digest.update(name.encode())
-        digest.update(p.read_bytes() if p.is_file() else b"<missing>")
-    for p in (ROOT/"database/analytical_schema.sql",ROOT/"database/analytical_views.sql",ROOT/"database/build_database.py"):
-        digest.update(p.read_bytes())
+    for p in paths:
+        signature=_signature(p)
+        digest.update(p.name.encode())
+        digest.update(_digest_file(str(p.resolve()),signature) if signature is not None else b"<missing>")
     return digest.hexdigest()
 
-@st.cache_resource(show_spinner=False)
+@st.cache_resource(show_spinner=False,max_entries=4)
 def _snapshot(directory, version):
     from database.build_database import build
     # A separate file per snapshot avoids replacing an open reader's database.
@@ -56,6 +70,11 @@ def _raw(database, version, name):
     from data_access import query
     return query(database,f'SELECT * FROM stage_{name} ORDER BY rowid')
 
+@st.cache_data(show_spinner=False,max_entries=128)
+def _parsed_reference(database, version, name, options):
+    frame=_raw(database,version,name)
+    return pd.read_csv(io.StringIO(frame.to_csv(index=False)),**options)
+
 def read_reference(path, **kwargs):
     """Preserve pandas CSV inference and options using source text from SQL staging."""
     p=Path(path)
@@ -65,10 +84,7 @@ def read_reference(path, **kwargs):
     db=_database(p.parent,version)
     if db:
         try:
-            frame=_raw(db,version,p.stem)
-            # All-varchar staging retains leading zeros and original source text.
-            # Reparse to preserve existing pandas inference and NA semantics.
-            return pd.read_csv(io.StringIO(frame.to_csv(index=False)),**kwargs)
+            return _parsed_reference(db,version,p.stem,kwargs)
         except Exception as exc:
             if os.environ.get("FLEETIQ_BACKEND")=="strict":
                 raise

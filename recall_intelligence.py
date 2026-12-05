@@ -50,7 +50,7 @@ def parse_recall_response(payload: dict) -> pd.DataFrame:
     results = payload["results"]
     if results and not all(isinstance(row, dict) for row in results):
         raise ValueError("NHTSA results contain malformed recall rows")
-    if results and not REQUIRED_FIELDS.issubset(set(results[0])):
+    if results and not all(REQUIRED_FIELDS.issubset(row) and str(row.get("NHTSACampaignNumber") or "").strip() for row in results):
         raise ValueError("NHTSA returned an unexpected recall schema")
     if not results:
         return pd.DataFrame(columns=list(DISPLAY_FIELDS))

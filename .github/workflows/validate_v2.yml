@@ -53,6 +53,12 @@ jobs:
               assert_navigation(app)
               assert any(('Analytical backend: DuckDB' if backend=='strict' else 'Analytical backend: CSV fallback') in c.value for c in app.caption)
           PY
+      - name: Exercise every application route and record rerun timings
+        run: python qa_navigation.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: measured-navigation-profile
+          path: /tmp/fleetiq-navigation-profile.json
       - name: Exercise engineering workstreams in strict and CSV modes
         run: |
           python - <<'PY'

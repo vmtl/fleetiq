@@ -7,6 +7,7 @@ backend, or a regulated maintenance compliance system.
 from __future__ import annotations
 import io
 import zipfile
+import math
 from datetime import date
 from pathlib import Path
 from service_alerts import mileage_alerts
@@ -47,8 +48,10 @@ def clean_assets(frame: pd.DataFrame) -> pd.DataFrame:
     df["odometer"] = pd.to_numeric(df.odometer, errors="coerce")
     if df[["model_year", "odometer"]].isna().any().any():
         raise ValueError("Vehicle year and odometer must be valid numbers")
+    if not df[["model_year","odometer"]].map(math.isfinite).all().all():
+        raise ValueError("Vehicle year and odometer must be finite")
     if ((df.model_year < 2014) | (df.model_year > 2026)
-        | (df.odometer < 0) | (df.odometer % 1 != 0)
+        | (df.odometer < 0) | (df.odometer > 1000000) | (df.odometer % 1 != 0)
         | (df.model_year % 1 != 0)).any():
         raise ValueError("Vehicle year or odometer outside supported bounds")
     df[["model_year", "odometer"]] = df[["model_year", "odometer"]].astype(int)
@@ -65,7 +68,7 @@ def clean_services(frame: pd.DataFrame, assets: pd.DataFrame) -> pd.DataFrame:
     df = frame[SERVICE_COLS].copy().fillna("")
     df["asset_id"] = df.asset_id.astype(str).str.strip()
     df["operation"] = df.operation.astype(str).str.strip()
-    dates = pd.to_datetime(df.service_date, errors="coerce")
+    dates = pd.to_datetime(df.service_date, errors="coerce", utc=True)
     if dates.isna().any():
         raise ValueError("Service dates must be valid")
     if ((dates.dt.date > date.today())).any():
@@ -75,6 +78,8 @@ def clean_services(frame: pd.DataFrame, assets: pd.DataFrame) -> pd.DataFrame:
         df[col] = pd.to_numeric(df[col], errors="coerce")
     if df[["service_miles", "cost_usd", "downtime_days"]].isna().any().any():
         raise ValueError("Service mileage, cost and downtime must be numeric")
+    if not df[["service_miles","cost_usd","downtime_days"]].map(math.isfinite).all().all():
+        raise ValueError("Service measures must be finite")
     if ((df[["service_miles", "cost_usd", "downtime_days"]] < 0).any().any()
         or (df.service_miles % 1 != 0).any()):
         raise ValueError("Service measures must be nonnegative; miles integral")
@@ -116,16 +121,21 @@ def import_workspace(raw: bytes) -> tuple[pd.DataFrame, pd.DataFrame]:
     if len(raw) > 5_000_000:
         raise ValueError("Workspace archive exceeds 5MB")
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
-        files = z.namelist()
-        if len(files) > 10 or not {"fleet_vehicles.csv", "fleet_services.csv"}.issubset(files):
-            raise ValueError("Workspace archive lacks expected CSV files")
-        for name in ("fleet_vehicles.csv", "fleet_services.csv"):
-            if z.getinfo(name).file_size > 5_000_000:
+        infos=z.infolist()
+        names=[item.filename for item in infos]
+        expected={"fleet_vehicles.csv","fleet_services.csv"}
+        if len(names)!=len(set(names)) or not expected.issubset(names) or set(names)-expected-{"README.txt"}:
+            raise ValueError("Workspace archive has unexpected or duplicate entries")
+        if any(i.flag_bits & 1 or i.is_dir() or i.file_size>5_000_000 for i in infos) or sum(i.file_size for i in infos)>10_000_000:
+            raise ValueError("Workspace archive exceeds safe limits or contains encrypted entries")
+        def bounded_csv(name):
+            with z.open(name) as handle:
+                raw_csv=handle.read(5_000_001)
+            if len(raw_csv)>5_000_000:
                 raise ValueError("Uncompressed CSV exceeds safe size")
-        assets = clean_assets(pd.read_csv(z.open("fleet_vehicles.csv"), keep_default_na=False))
-        services = clean_services(
-            pd.read_csv(z.open("fleet_services.csv"), keep_default_na=False), assets
-        )
+            return pd.read_csv(io.BytesIO(raw_csv),keep_default_na=False,nrows=MAX_ROWS+1)
+        assets=clean_assets(bounded_csv("fleet_vehicles.csv"))
+        services=clean_services(bounded_csv("fleet_services.csv"),assets)
     return assets, services
 
 
@@ -158,8 +168,8 @@ def update_odometer(assets: pd.DataFrame, asset_id: str, new_miles: int) -> pd.D
 def render_fleet_workspace() -> None:
     st.markdown("#### Fleet Workspace — session-only pilot")
     st.warning(
-        "PILOT, NOT A PRIVATE BUSINESS ACCOUNT: Entries exist only in this browser "
-        "session and are NOT saved on the server. Export a backup ZIP before "
+        "PILOT, NOT A PRIVATE BUSINESS ACCOUNT: Entries are held in this Streamlit server-side "
+        "session and are NOT durably stored. Export a backup ZIP before "
         "closing or refreshing. Do not upload sensitive VINs, names, invoices "
         "or regulated business records. Production accounts need authentication, "
         "tenant isolation, backups and a security review."
@@ -176,7 +186,7 @@ def render_fleet_workspace() -> None:
             st.session_state.fleetiq_assets = a
             st.session_state.fleetiq_services = s
             st.success("Workspace loaded for this session.")
-        except (ValueError, zipfile.BadZipFile, UnicodeError, KeyError) as exc:
+        except (ValueError, zipfile.BadZipFile, UnicodeError, KeyError, RuntimeError, NotImplementedError, OSError) as exc:
             st.error(f"Import rejected: {exc}")
     st.markdown("##### Fleet vehicles")
     with st.form("fleet_add_vehicle"):
@@ -293,7 +303,7 @@ def render_fleet_workspace() -> None:
                         hide_index=True, use_container_width=True,
                     )
                     st.download_button(
-                        "Export sourced reminder list", alerts.to_csv(index=False).encode("utf-8"),
+                        "Export sourced reminder list", safe_csv(alerts),
                         "fleetiq_service_alerts.csv", mime="text/csv",
                         key="fleet_alert_export",
                     )

@@ -4,7 +4,7 @@ import pandas as pd
 from snapshot_access import read_reference, snapshot_version, backend_status, sales_totals, report_counts
 import streamlit as st
 
-def render_normalized_overview(complaints, data_dir, key_prefix="overview"):
+def render_normalized_overview(complaints, data_dir, key_prefix="overview", window=None):
     st.subheader("Sales-normalized complaint comparison")
     st.caption("Unique NHTSA complaints received per 1,000 U.S. vehicles sold in the same calendar-year window. This is a reporting index, not the percentage of vehicles that failed.")
     path = Path(data_dir) / "sales_selection.csv"
@@ -24,7 +24,11 @@ def render_normalized_overview(complaints, data_dir, key_prefix="overview"):
         st.info("No eligible annual sales figures.")
         return
     available = sorted(sales["calendar_year"].astype(int).unique())
-    year_start, year_end = st.select_slider("Calendar-year reporting window", options=available, value=(available[0], available[-1]), key=f"{key_prefix}_normalized_years")
+    if window is None:
+        year_start, year_end = st.select_slider("Calendar-year reporting window", options=available, value=(available[0], available[-1]), key=f"{key_prefix}_normalized_years")
+    else:
+        year_start, year_end = window
+        st.caption(f"Shared reporting window: {year_start}–{year_end}. Change it in the sidebar.")
     sales = sales[sales["calendar_year"].between(year_start, year_end)]
     # Require complete positive annual sales coverage within the selected window.
     expected = year_end - year_start + 1

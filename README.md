@@ -3,7 +3,7 @@
 **FleetIQ** is an interactive Streamlit portfolio project for researching commercial cargo vans and operating-cost scenarios. Its purpose is to help buyers and operators investigate reported vehicle issues and documented maintenance, official safety recalls, repair-price references, vehicle-sales context, and hypothetical ownership expenses.
 
 **Live website:** https://fleetintel.streamlit.app/  
-**Technology:** Python, Streamlit, pandas, Plotly, NHTSA public data, GitHub Actions.
+**Technology:** Python, Streamlit, pandas, Plotly, DuckDB (v2 development), NHTSA public data, GitHub Actions.
 
 ## What visitors can do
 
@@ -16,7 +16,7 @@
 7. **Safety recalls:** Retrieve the latest official NHTSA make/model/year recall campaigns on demand, read remedy and safety consequence details, and follow the official VIN lookup.
 8. **Ownership economics:** Compare vans with editable purchase prices, residual values, annual miles, fuel efficiency, annual operating-cost allowances, downtime, and financing *interest/fees*.
 
-The application now contains **14 primary tabs** (including Vehicle report and Fleet workspace). Some data series have uneven coverage. Where FleetIQ cannot verify an interval, outcome, denominator, or cost, it displays limits rather than inventing values.
+The v2 development application organizes the **14 original feature panels** into seven sections with selective sidebar navigation. The public website may still show the previous release. Some data series have uneven coverage. Where FleetIQ cannot verify an interval, outcome, denominator, or cost, it displays limits rather than inventing values.
 
 ## Business-facing pilot features
 
@@ -78,3 +78,8 @@ GitHub Actions checks the new release features, verifies cost calculations and d
 - Improve mobile navigation and add monitored end-to-end live-site tests.
 
 The site is a portfolio research project, **not a professional inspection, safety certification, repair quote, recall completion confirmation or financial recommendation**.
+
+
+## v2 development evidence
+
+The [technical case study](docs/ENGINEERING_CASE_STUDY.md) documents the actual source-to-dashboard architecture, validation and limitations. The [Engineering Explorer](docs/PHASE6.md) exposes curated SQL, schema and lineage, runtime measurements and historical CI evidence. See [Phase 7 hardening](docs/PHASE7.md) for current release gates. Run `python -m pytest -q` and `python qa_navigation.py` after installing `requirements-v2.txt`. The workspace is in server-side session memory, not durable private storage.

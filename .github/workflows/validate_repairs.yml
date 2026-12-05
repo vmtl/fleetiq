@@ -42,6 +42,7 @@ jobs:
           app = AppTest.from_file("app.py", default_timeout=90).run()
           if app.exception:
               raise AssertionError("FleetIQ Streamlit startup failed: " + str(app.exception))
-          print("Streamlit application loaded; tabs:", [t.label for t in app.tabs])
-          assert "Repair costs" in [t.label for t in app.tabs]
+          from navigation import assert_navigation,visit
+          assert_navigation(app)
+          visit(app,"Maintenance Intelligence","Repair costs")
           PY
