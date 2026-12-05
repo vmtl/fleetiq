@@ -86,6 +86,25 @@ jobs:
           path: |
             data/problem_analysis.csv
             data/problem_summary.csv
+  browser-qa:
+    needs: duckdb
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-v2.txt playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python qa_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-qa-desktop-mobile
+          path: /tmp/fleetiq-browser-qa
   fresh-ingestion:
     if: github.ref == 'refs/heads/release/fleetiq-v2' && github.event_name == 'push'
     needs: duckdb
@@ -129,7 +148,7 @@ jobs:
 
   publish-development-data:
     if: github.ref == 'refs/heads/release/fleetiq-v2' && github.event_name == 'push'
-    needs: fresh-ingestion
+    needs: [fresh-ingestion, browser-qa]
     runs-on: ubuntu-latest
     permissions:
       contents: write

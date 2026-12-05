@@ -58,3 +58,36 @@ def test_invalid_ownership_horizon():
     for horizon in (float("nan"),float("inf"),2.5):
         with pytest.raises(ValueError):
             annual_ownership_cost(ownership_years=horizon,**args)
+
+def test_workspace_preserves_leading_zero_asset_id():
+    a,s=import_workspace(export_workspace(assets(),services()))
+    assert a.asset_id.tolist()==["0007"] and s.asset_id.tolist()==["0007"]
+
+def test_workspace_empty_archive_roundtrip():
+    from fleet_workspace import empty_assets
+    a,s=import_workspace(export_workspace(empty_assets(),empty_services()))
+    assert a.empty and s.empty
+
+def test_database_default_fallback_and_strict_failure(monkeypatch,tmp_path):
+    p=tmp_path/"summary.csv"
+    p.write_text("a\n1\n")
+    def fail(*args):
+        raise ValueError("forced snapshot failure")
+    monkeypatch.setattr(snap,"_snapshot",fail)
+    monkeypatch.setenv("FLEETIQ_BACKEND","duckdb")
+    assert snap.backend_status(tmp_path)=="CSV fallback"
+    assert snap.read_reference(p).a.tolist()==[1]
+    monkeypatch.setenv("FLEETIQ_BACKEND","strict")
+    with pytest.raises(ValueError,match="forced"):
+        snap.read_reference(p)
+
+def test_independent_fleet_cash_reconciliation():
+    # 2 vans, 40 active weeks, 3 completed routes per active week each.
+    r=fleet_expansion(vehicles=2,operating_weeks=40,scheduled_routes=4,missed_routes=1,
+        revenue_per_route=300,driver_per_route=100,weekly_miles=200,mpg=20,
+        fuel_price=4,maintenance_per_mile=.1,fixed_per_vehicle_week=100,
+        shared_monthly=200,acquisition_cash_per_vehicle=3000,opening_reserve_per_vehicle=2000)
+    assert r["annual_revenue"]==72000
+    assert r["annual_expenses"]==24000+3200+1600+10400+2400
+    assert r["annual_contribution"]==30400
+    assert r["startup_cash"]==10000

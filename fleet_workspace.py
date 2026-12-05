@@ -81,8 +81,9 @@ def clean_services(frame: pd.DataFrame, assets: pd.DataFrame) -> pd.DataFrame:
     if not df[["service_miles","cost_usd","downtime_days"]].map(math.isfinite).all().all():
         raise ValueError("Service measures must be finite")
     if ((df[["service_miles", "cost_usd", "downtime_days"]] < 0).any().any()
-        or (df.service_miles % 1 != 0).any()):
-        raise ValueError("Service measures must be nonnegative; miles integral")
+        or (df.service_miles % 1 != 0).any()
+        or (df.cost_usd > 100000000).any() or (df.downtime_days > 36500).any()):
+        raise ValueError("Service measures must be nonnegative and within supported limits; miles integral")
     limits = assets.set_index("asset_id")["odometer"].to_dict()
     if (~df.asset_id.isin(limits)).any():
         raise ValueError("Service references an unknown vehicle ID")
@@ -133,7 +134,7 @@ def import_workspace(raw: bytes) -> tuple[pd.DataFrame, pd.DataFrame]:
                 raw_csv=handle.read(5_000_001)
             if len(raw_csv)>5_000_000:
                 raise ValueError("Uncompressed CSV exceeds safe size")
-            return pd.read_csv(io.BytesIO(raw_csv),keep_default_na=False,nrows=MAX_ROWS+1)
+            return pd.read_csv(io.BytesIO(raw_csv),keep_default_na=False,nrows=MAX_ROWS+1,dtype={"asset_id":"string"})
         assets=clean_assets(bounded_csv("fleet_vehicles.csv"))
         services=clean_services(bounded_csv("fleet_services.csv"),assets)
     return assets, services
