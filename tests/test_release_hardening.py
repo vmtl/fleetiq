@@ -91,3 +91,14 @@ def test_independent_fleet_cash_reconciliation():
     assert r["annual_expenses"]==24000+3200+1600+10400+2400
     assert r["annual_contribution"]==30400
     assert r["startup_cash"]==10000
+
+def test_theme_text_contrast():
+    import tomllib
+    theme=tomllib.loads((Path(__file__).resolve().parents[1]/".streamlit/config.toml").read_text())["theme"]
+    def luminance(color):
+        channels=[int(color[i:i+2],16)/255 for i in (1,3,5)]
+        linear=[c/12.92 if c<=.04045 else ((c+.055)/1.055)**2.4 for c in channels]
+        return sum(c*w for c,w in zip(linear,(.2126,.7152,.0722)))
+    for bg in ("backgroundColor","secondaryBackgroundColor"):
+        a,b=sorted((luminance(theme["textColor"]),luminance(theme[bg])))
+        assert (b+.05)/(a+.05)>=4.5

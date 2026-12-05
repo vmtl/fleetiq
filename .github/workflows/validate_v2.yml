@@ -28,6 +28,14 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements-v2.txt
+      - name: Check dependency consistency and capture installed versions
+        run: |
+          python -m pip check
+          python -m pip freeze > /tmp/fleetiq-dependencies.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installed-dependencies
+          path: /tmp/fleetiq-dependencies.txt
       - name: Regenerate narrative outputs from committed complaints
         run: python analyze_complaints.py
       - run: python -m pytest -q

@@ -87,7 +87,7 @@ def clean_services(frame: pd.DataFrame, assets: pd.DataFrame) -> pd.DataFrame:
     limits = assets.set_index("asset_id")["odometer"].to_dict()
     if (~df.asset_id.isin(limits)).any():
         raise ValueError("Service references an unknown vehicle ID")
-    if df.apply(lambda r: r.service_miles > limits[r.asset_id], axis=1).any():
+    if (df.service_miles > df.asset_id.map(limits)).any():
         raise ValueError("Service odometer exceeds current vehicle odometer")
     if df.operation.eq("").any() or df.operation.str.len().gt(120).any():
         raise ValueError("Service operation must be 1–120 characters")

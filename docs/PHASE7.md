@@ -5,3 +5,5 @@ ZIP import rejects duplicate/unexpected/encrypted entries and caps decompression
 CI exercises every route in DuckDB and CSV modes, empty filters and measured rerun wall time. Browser validation is a separate release gate. No paid infrastructure, main merge or production deployment.
 
 Browser QA uses local headless Chromium at 1440×900 and 390×844, records navigation timings and screenshots, checks a small set of primary routes, errors, document overflow and basic keyboard focus. The development snapshot publication gate requires browser QA. This is not a complete WCAG audit or physical-device test. Further regression checks cover leading-zero fleet IDs, empty exports, forced database fallback and independently reconciled fleet unit economics.
+
+Empty workspace validation now uses a vectorized service-to-odometer comparison. The CI suite checks primary text contrast against both configured background colors and records dependency consistency and installed versions. These do not constitute an accessibility or dependency vulnerability certification.
