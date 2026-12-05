@@ -1,5 +1,4 @@
 make,model,model_year,complaint_rows,reason
-CHEVROLET,LOW CAB FORWARD 3500,2016,4,Potential commercial vehicle; verify body configuration
 FORD,E-150,2015,10,Potential commercial vehicle; verify body configuration
 FORD,E-150,2016,11,Potential commercial vehicle; verify body configuration
 FORD,E-150,2021,1,Potential commercial vehicle; verify body configuration
@@ -44,13 +43,13 @@ KENWORTH,T440,2021,1,Potential commercial vehicle; verify body configuration
 NISSAN,NV200 TAXI,2015,1,Potential commercial vehicle; verify body configuration
 RAM,3500,2015,208,Potential commercial vehicle; verify body configuration
 RAM,3500,2016,182,Potential commercial vehicle; verify body configuration
-RAM,3500,2017,439,Potential commercial vehicle; verify body configuration
-RAM,3500,2018,1172,Potential commercial vehicle; verify body configuration
+RAM,3500,2017,440,Potential commercial vehicle; verify body configuration
+RAM,3500,2018,1174,Potential commercial vehicle; verify body configuration
 RAM,3500,2019,183,Potential commercial vehicle; verify body configuration
 RAM,3500,2020,161,Potential commercial vehicle; verify body configuration
 RAM,3500,2021,92,Potential commercial vehicle; verify body configuration
 RAM,3500,2022,248,Potential commercial vehicle; verify body configuration
 RAM,3500,2023,23,Potential commercial vehicle; verify body configuration
-RAM,3500,2024,74,Potential commercial vehicle; verify body configuration
+RAM,3500,2024,75,Potential commercial vehicle; verify body configuration
 RAM,3500,2025,96,Potential commercial vehicle; verify body configuration
 RAM,3500,2026,65,Potential commercial vehicle; verify body configuration
