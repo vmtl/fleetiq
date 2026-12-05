@@ -119,3 +119,7 @@ def age_cohort_counts(directory, complaints, vehicles, start, end, max_age, cuto
             c.approx_age.between(0,max_age)&c.receipt_year.lt(cutoff_year)&c.odi_number.notna()]
     return c.groupby(["vehicle","approx_age"],as_index=False).agg(
         reports=("odi_number","nunique"),reporting_model_years=("model_year","nunique")).sort_values(["vehicle","approx_age"]).reset_index(drop=True)
+
+def analytical_database(directory):
+    """Resolve the public snapshot for curated engineering queries; CSV mode returns None."""
+    return _database(directory,snapshot_version(directory))

@@ -24,7 +24,8 @@ from decision_support_ui import render_procurement, render_break_even
 from advanced_analytics_ui import render_maintenance_budget, render_downtime, render_fleet_expansion
 from age_comparison import render_age_matched_comparison
 from navigation import create_navigation
-from presentation import render_snapshot_overview, render_engineering_intro, render_methodology
+from presentation import render_snapshot_overview, render_methodology
+from engineering_explorer_ui import render_engineering_explorer
 from normalized_overview import render_normalized_overview, render_tab_sales_context, normalized_component_chart, eligible_sales
 
 
@@ -1480,7 +1481,7 @@ with fleet_tab:
 
 
 with sections["Data Engineering Explorer"]:
-    render_engineering_intro(DATA_DIR)
+    render_engineering_explorer(DATA_DIR)
 
 with sections["About & Methodology"]:
     render_methodology()

@@ -32,6 +32,12 @@ jobs:
         run: python analyze_complaints.py
       - run: python -m pytest -q
       - run: python -m database.build_database --output /tmp/fleetiq.duckdb
+      - name: Measure SQL and pandas benchmark on validated snapshot
+        run: python engineering_explorer.py --database /tmp/fleetiq.duckdb --output /tmp/fleetiq-benchmark.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: measured-engineering-benchmark
+          path: /tmp/fleetiq-benchmark.json
       - run: python quality_coverage.py
       - run: python evaluate_narratives.py
       - name: Existing application smoke test (strict DuckDB and CSV fallback)
@@ -46,6 +52,25 @@ jobs:
               from navigation import assert_navigation
               assert_navigation(app)
               assert any(('Analytical backend: DuckDB' if backend=='strict' else 'Analytical backend: CSV fallback') in c.value for c in app.caption)
+          PY
+      - name: Exercise engineering workstreams in strict and CSV modes
+        run: |
+          python - <<'PY'
+          import os
+          from streamlit.testing.v1 import AppTest
+          os.environ['FLEETIQ_BACKEND']='strict'
+          app=AppTest.from_string("from pathlib import Path\nfrom engineering_explorer_ui import render_engineering_explorer\nrender_engineering_explorer(Path('data'))",default_timeout=90).run()
+          for section in ('Schema & ERD','SQL laboratory','Quality & evaluation','Performance','CI & case study'):
+              app.radio(key='eng_section').set_value(section).run()
+              assert not app.exception, app.exception
+              if section=='Performance':
+                  app.button(key='eng_run_benchmark').click().run()
+                  assert not app.exception, app.exception
+                  assert any(m.label=='Result parity' and m.value=='Passed' for m in app.metric)
+          os.environ['FLEETIQ_BACKEND']='csv'
+          app.radio(key='eng_section').set_value('SQL laboratory').run()
+          assert not app.exception, app.exception
+          assert any('requires DuckDB' in i.value for i in app.info)
           PY
 
       - name: Archive validated derived outputs
