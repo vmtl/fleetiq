@@ -31,6 +31,7 @@ jobs:
       - run: python -m pytest -q
       - run: python -m database.build_database --output /tmp/fleetiq.duckdb
       - run: python quality_coverage.py
+      - run: python evaluate_narratives.py
       - name: Existing application smoke test (strict DuckDB and CSV fallback)
         run: |
           python - <<'PY'
