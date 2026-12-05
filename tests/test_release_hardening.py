@@ -102,3 +102,16 @@ def test_theme_text_contrast():
     for bg in ("backgroundColor","secondaryBackgroundColor"):
         a,b=sorted((luminance(theme["textColor"]),luminance(theme[bg])))
         assert (b+.05)/(a+.05)>=4.5
+
+def test_workspace_empty_services_with_assets():
+    a,s=import_workspace(export_workspace(assets(),empty_services()))
+    assert a.asset_id.tolist()==["0007"] and s.empty
+
+def test_empty_schema_and_orphan_still_rejected():
+    from fleet_workspace import empty_assets
+    with pytest.raises(ValueError,match="required"):
+        clean_services(pd.DataFrame(),empty_assets())
+    with pytest.raises(ValueError,match="unknown"):
+        clean_services(services(),empty_assets())
+    with pytest.raises(ValueError,match="exceeds"):
+        clean_services(services().assign(service_miles=100001),clean_assets(assets()))

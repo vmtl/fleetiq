@@ -36,6 +36,8 @@ def clean_assets(frame: pd.DataFrame) -> pd.DataFrame:
         raise ValueError("Fleet file is missing required vehicle fields")
     if len(frame) > MAX_ROWS:
         raise ValueError("Fleet record limit exceeded")
+    if frame.empty:
+        return empty_assets()
     df = frame[ASSET_COLS].copy().fillna("")
     df["asset_id"] = df["asset_id"].astype(str).str.strip()
     df["vehicle"] = df["vehicle"].astype(str).str.strip()
@@ -65,6 +67,8 @@ def clean_services(frame: pd.DataFrame, assets: pd.DataFrame) -> pd.DataFrame:
         raise ValueError("Service file missing required fields")
     if len(frame) > MAX_ROWS:
         raise ValueError("Service record limit exceeded")
+    if frame.empty:
+        return empty_services()
     df = frame[SERVICE_COLS].copy().fillna("")
     df["asset_id"] = df.asset_id.astype(str).str.strip()
     df["operation"] = df.operation.astype(str).str.strip()
@@ -87,7 +91,7 @@ def clean_services(frame: pd.DataFrame, assets: pd.DataFrame) -> pd.DataFrame:
     limits = assets.set_index("asset_id")["odometer"].to_dict()
     if (~df.asset_id.isin(limits)).any():
         raise ValueError("Service references an unknown vehicle ID")
-    if (df.service_miles > df.asset_id.map(limits)).any():
+    if (df.service_miles > pd.to_numeric(df.asset_id.map(limits),errors="raise")).any():
         raise ValueError("Service odometer exceeds current vehicle odometer")
     if df.operation.eq("").any() or df.operation.str.len().gt(120).any():
         raise ValueError("Service operation must be 1–120 characters")
