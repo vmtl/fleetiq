@@ -28,6 +28,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements-v2.txt
+      - name: Regenerate narrative outputs from committed complaints
+        run: python analyze_complaints.py
       - run: python -m pytest -q
       - run: python -m database.build_database --output /tmp/fleetiq.duckdb
       - run: python quality_coverage.py
@@ -44,3 +46,43 @@ jobs:
               assert len(app.tabs)==14
               assert any(('Analytical backend: DuckDB' if backend=='strict' else 'Analytical backend: CSV fallback') in c.value for c in app.caption)
           PY
+
+      - name: Archive validated derived outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: validated-narrative-outputs
+          path: |
+            data/problem_analysis.csv
+            data/problem_summary.csv
+  fresh-ingestion:
+    if: github.ref == 'refs/heads/release/fleetiq-v2' && github.event_name == 'push'
+    needs: duckdb
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-v2.txt
+      - name: Fresh NHTSA refresh (isolated, no publishing)
+        run: |
+          python refresh_data.py
+          python analyze_complaints.py
+          python -m database.build_database --output /tmp/fleetiq-fresh.duckdb
+          python quality_coverage.py
+          python -m pytest -q tests/test_duckdb_snapshot.py tests/test_snapshot_access.py tests/test_phase3c.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validated-fresh-nhtsa-datasets
+          path: |
+            data/complaints.csv
+            data/summary.csv
+            data/problem_analysis.csv
+            data/problem_summary.csv
+            data/model_inventory.csv
+            data/unmatched_models.csv
+            data/data_quality.json
+            data/refresh_status.json

@@ -23,7 +23,7 @@ SUMMARY_FILE = DATA_DIR / "problem_summary.csv"
 # Use restrained, explicit patterns. A complaint can mention several symptoms.
 # Order determines the primary label if more than one matches.
 ISSUE_PATTERNS = {
-    "Engine stalls / loses power": r"\b(?:engine\s+stall(?:ed|s|ing)?|vehicle\s+stall(?:ed|s|ing)?|stall(?:ed|s|ing)?\s+(?:while|when|at)|lost\s+(?:all\s+)?(?:engine\s+)?power|loss\s+of\s+(?:engine\s+)?power|shut\s+off\s+(?:while|when)|shuts?\s+off\s+(?:while|when))\b",
+    "Engine stalls / loses power": r"\b(?:engine\s+stall(?:ed|s|ing)?|vehicle\s+stall(?:ed|s|ing)?|stall(?:ed|s|ing)?\s+(?:while|when|at)|lost\s+(?:all\s+)?(?:engine|propulsion)\s+power|loss\s+of\s+(?:engine|propulsion)\s+power|shut\s+off\s+(?:while|when)|shuts?\s+off\s+(?:while|when))\b",
     "Engine overheating": r"\b(?:overheat(?:s|ed|ing)?|engine\s+temperature\s+(?:high|rising)|coolant\s+temperature\s+(?:high|rising))\b",
     "Engine oil leak / consumption": r"\b(?:oil\s+leak(?:s|ing|ed)?|leak(?:s|ing|ed)?\s+oil|burn(?:s|ing)?\s+oil|excessive\s+oil\s+consumption|oil\s+consumption)\b",
     "Engine misfire / rough running": r"\b(?:misfire(?:s|d)?|rough\s+idle|engine\s+shudder(?:s|ing)?|engine\s+runs?\s+rough)\b",
@@ -31,11 +31,11 @@ ISSUE_PATTERNS = {
     "Transmission failure / loss of drive": r"\b(?:transmission\s+fail(?:ed|ure|s)?|transmission\s+replac(?:ed|ement)|no\s+forward\s+gear|lost\s+(?:forward\s+)?drive|won'?t\s+go\s+into\s+gear)\b",
     "Brake malfunction / reduced braking": r"\b(?:brake(?:s)?\s+fail(?:ed|ure|s)?|loss\s+of\s+brak(?:es|ing)|brake\s+pedal\s+(?:went\s+to\s+floor|sank)|reduced\s+brak(?:es|ing)|brake\s+fluid\s+leak)\b",
     "Premature brake wear / vibration": r"\b(?:premature\s+brake\s+wear|brake\s+(?:pads?|rotors?)\s+(?:worn|warped|vibrat)|warped\s+rotors?|brake\s+judder)\b",
-    "Steering assist / control failure": r"\b(?:power\s+steering\s+(?:fail(?:ed|ure|s)?|lost|loss)|loss\s+of\s+steering|steering\s+(?:lock(?:ed|s)?|fail(?:ed|ure|s)?)|hard\s+to\s+steer)\b",
+    "Steering assist / control failure": r"\b(?:power\s+steering\s+(?:fail(?:ed|ure|s)?|lost|loss|went\s+out|stopped\s+working)|loss\s+of\s+steering|steering\s+(?:lock(?:ed|s)?|fail(?:ed|ure|s)?)|hard\s+to\s+steer)\b",
     "Electrical power / battery / charging": r"\b(?:alternator\s+fail(?:ed|ure|s)?|battery\s+(?:drain(?:s|ed|ing)?|die(?:s|d)|dead)|electrical\s+(?:power\s+)?(?:fail(?:ed|ure|s)?|outage)|charging\s+system\s+(?:fail(?:ed|ure|s)?|fault)|wiring\s+(?:melt(?:ed|ing)?|short))\b",
     "Fuel leak / fuel system": r"\b(?:fuel\s+leak(?:s|ing|ed)?|gas(?:oline)?\s+leak(?:s|ing|ed)?|fuel\s+pump\s+fail(?:ed|ure|s)?|fuel\s+line\s+(?:rupture|leak))\b",
     "Cooling system / coolant leak": r"\b(?:coolant\s+leak(?:s|ing|ed)?|antifreeze\s+leak(?:s|ing|ed)?|radiator\s+leak(?:s|ing|ed)?|water\s+pump\s+(?:fail(?:ed|ure|s)?|leak))\b",
-    "Door / latch malfunction": r"\b(?:door\s+(?:latch|lock|handle|hinge|roller)\s+(?:fail(?:ed|ure|s)?|break|broke|broken)|sliding\s+door\s+(?:open(?:s|ed)?|stuck|detach)|door\s+(?:open(?:ed|s)?\s+(?:while\s+)?driving|will\s+not\s+latch))\b",
+    "Door / latch malfunction": r"\b(?:door\s+(?:latch|lock|handle|hinge|roller)\s+(?:fail(?:ed|ure|s)?|break|broke|broken)|(?:door|latch)[^.!?]{0,45}(?:would\s+not|will\s+not|won'?t)\s+(?:regularly\s+)?catch|sliding\s+door\s+(?:open(?:s|ed)?|stuck|detach)|door\s+(?:open(?:ed|s)?\s+(?:while\s+)?driving|will\s+not\s+latch)|(?:would\s+not|will\s+not)\s+(?:regularly\s+)?catch\s+with\s+normal\s+closing\s+of\s+(?:the\s+)?door)\b",
     "Airbag / restraint malfunction": r"\b(?:air\s?bag\s+(?:fail(?:ed|ure|s)?|deploy(?:ed|ment)?|warning)|seat\s?belt\s+(?:fail(?:ed|ure|s)?|won'?t\s+latch|will\s+not\s+latch))\b",
     "Tire failure / separation": r"\b(?:tire\s+(?:blowout|blow\s?out|separation|separat(?:ed|ion)|burst)|tread\s+separat(?:ed|ion))\b",
     "Visibility / wiper malfunction": r"\b(?:windshield\s+wiper(?:s)?\s+(?:fail(?:ed|ure|s)?|stop(?:ped)?|inoperative)|wiper\s+motor\s+fail(?:ed|ure|s)?|defrost(?:er)?\s+(?:fail(?:ed|ure|s)?|inoperative))\b",
@@ -60,7 +60,7 @@ ISSUE_PATTERNS.update({
     "Transmission shudder / vibration": r"\b(?:transmission\s+shudder(?:ing|s)?|torque\s+converter\s+shudder|vibrat(?:ion|es|ing)\s+(?:when|while)\s+shift(?:ing)?|shudder(?:ing|s)?\s+(?:when|while)\s+shift(?:ing)?)\b",
     "Unintended vehicle movement / rollaway": r"\b(?:roll(?:ed|ing)?\s+away|vehicle\s+(?:moved|rolled)\s+(?:while\s+)?in\s+park|shifts?\s+out\s+of\s+park\s+unexpectedly)\b",
     "ABS / stability control malfunction": r"\b(?:abs\s+(?:light|warning|fail|malfunction)|anti[- ]lock\s+brak(?:e|ing)\s+(?:fail|malfunction|warning)|stability\s+control\s+(?:fail|malfunction)|traction\s+control\s+(?:fail|malfunction))\b",
-    "Brake pedal / booster problem": r"\b(?:brake\s+booster\s+(?:fail|leak)|brake\s+pedal\s+(?:hard|soft|spongy)|excessive\s+brake\s+pedal\s+travel)\b",
+    "Brake pedal / booster problem": r"\b(?:brake\s+booster\s+(?:fail|leak)|(?:brake\s+pedal\s+(?:(?:was|felt|became|was\s+getting)\s+)?(?:hard|soft|spongy|lower\s+and\s+spongy)|(?:soft|spongy)\s+brake\s+pedal|pedal\s+was\s+spongy)|excessive\s+brake\s+pedal\s+travel)\b",
     "Parking brake malfunction": r"\b(?:parking\s+brake\s+(?:fail|stuck|inoperative|not\s+(?:working|holding))|emergency\s+brake\s+(?:fail|stuck|inoperative))\b",
     "Steering vibration / looseness": r"\b(?:steering\s+wheel\s+(?:shakes?|vibrat|wobbl)|loose\s+steering|excessive\s+steering\s+play|death\s+wobble)\b",
     "Suspension noise / ride problem": r"\b(?:suspension\s+(?:noise|clunk|rattle)|clunk(?:ing)?\s+(?:from|in)\s+(?:front|rear)\s+suspension|vehicle\s+(?:sags?|lean(?:s|ing)?))\b",

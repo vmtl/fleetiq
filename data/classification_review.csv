@@ -1,5 +1,5 @@
 make,model,model_year,complaint_rows,decision,reason,source_url
-"CHEVROLET","LOW CAB FORWARD 3500","2016","4","inclusion_candidate","Current nameplate supports commercial use; verify 2016 scope","https://www.chevrolet.com/commercial/low-cab-forward-cab-over-truck"
+"CHEVROLET","LOW CAB FORWARD 3500","2016","4","inclusion_candidate","GM bulletin 16-NA-337 confirms 2016 commercial model; mapping implemented; refreshed counts pending","https://static.nhtsa.gov/odi/tsbs/2016/MC-10135273-9999.pdf"
 "FORD","E-150","2015","10","hold","Model-year and commercial configuration not independently established",""
 "FORD","E-150","2016","11","hold","Model-year and commercial configuration not independently established",""
 "FORD","E-150","2021","1","hold","Model-year and commercial configuration not independently established",""
@@ -20,7 +20,7 @@ make,model,model_year,complaint_rows,decision,reason,source_url
 "FORD","F-53","2023","8","exclude_recommended","Motorhome chassis designation; historical applicability requires review","https://www.ford.com/commercial-trucks/f-series-stripped-chassis/2025/models/f59-commercial/?intcmp=vhp-seconNav-modselect"
 "FORD","F-53","2024","4","exclude_recommended","Motorhome chassis designation; historical applicability requires review","https://www.ford.com/commercial-trucks/f-series-stripped-chassis/2025/models/f59-commercial/?intcmp=vhp-seconNav-modselect"
 "FORD","F-53","2025","3","exclude_recommended","Motorhome chassis designation; historical applicability requires review","https://www.ford.com/commercial-trucks/f-series-stripped-chassis/2025/models/f59-commercial/?intcmp=vhp-seconNav-modselect"
-"FORD","F-59","2015","1","inclusion_candidate","Commercial stripped chassis; verify historical model year and mapping before ingestion","https://www.ford.com/commercial-trucks/f-series-stripped-chassis/2025/models/f59-commercial/?intcmp=vhp-seconNav-modselect"
+"FORD","F-59","2015","1","inclusion_candidate","2015 Ford source book confirms F59 commercial chassis; other years remain under review","https://madocumentupload.marketingassociates.com/api/Document/GetFile?v1=4309935&v2=053118025206&v3=60&v4=2c42fea9fd889e66708c0b00929bdf8989fdd27ffb42ca90b74537c7&v5=False"
 "FORD","F-59","2020","8","inclusion_candidate","Commercial stripped chassis; verify historical model year and mapping before ingestion","https://www.ford.com/commercial-trucks/f-series-stripped-chassis/2025/models/f59-commercial/?intcmp=vhp-seconNav-modselect"
 "FORD","F-59","2021","4","inclusion_candidate","Commercial stripped chassis; verify historical model year and mapping before ingestion","https://www.ford.com/commercial-trucks/f-series-stripped-chassis/2025/models/f59-commercial/?intcmp=vhp-seconNav-modselect"
 "FORD","F-59","2022","7","inclusion_candidate","Commercial stripped chassis; verify historical model year and mapping before ingestion","https://www.ford.com/commercial-trucks/f-series-stripped-chassis/2025/models/f59-commercial/?intcmp=vhp-seconNav-modselect"
