@@ -7,6 +7,7 @@ Raw complaint counts are not vehicle failure or reliability rates.
 from pathlib import Path
 
 import pandas as pd
+from snapshot_access import read_reference, snapshot_version, backend_status
 import streamlit as st
 import plotly.express as px
 import plotly.graph_objects as go
@@ -17,13 +18,18 @@ from maintenance_intelligence import render_maintenance_tab
 from recall_intelligence import render_recall_tab
 from ownership_intelligence import render_ownership_tab
 from vehicle_report import render_vehicle_report
-from fleet_workspace import render_fleet_workspace
+from fleet_workspace import render_fleet_workspace, safe_csv
 from business_economics import render_profitability, render_prediction_readiness
+from decision_support_ui import render_procurement, render_break_even
+from advanced_analytics_ui import render_maintenance_budget, render_downtime, render_fleet_expansion
 from age_comparison import render_age_matched_comparison
+from navigation import create_navigation
+from presentation import render_snapshot_overview, render_methodology
+from engineering_explorer_ui import render_engineering_explorer
 from normalized_overview import render_normalized_overview, render_tab_sales_context, normalized_component_chart, eligible_sales
 
 
-st.set_page_config(page_title="FleetIQ | Fleet Vehicle Comparisons", page_icon="🚐", layout="wide")
+st.set_page_config(page_title="FleetIQ | Commercial Vehicle Intelligence", page_icon="🚐", layout="wide")
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
 # Shared FleetIQ chart palette; chart styling never changes source data.
@@ -115,10 +121,9 @@ def neon_line(data, x_label=None, y_label=None):
 
 
 
-@st.cache_data(show_spinner=False)
 def load_data(summary_mtime, complaints_mtime):
-    summary = pd.read_csv(DATA_DIR / "summary.csv")
-    complaints = pd.read_csv(
+    summary = read_reference(DATA_DIR / "summary.csv")
+    complaints = read_reference(
         DATA_DIR / "complaints.csv", dtype={"odi_number": "string"}
     )
     required_summary = {
@@ -149,42 +154,43 @@ def load_data(summary_mtime, complaints_mtime):
 
 st.markdown("""
 <style>
-[data-testid="stAppViewContainer"] {background: radial-gradient(ellipse at 80% 0%, #192b48, #0b1425 44%, #080d1a);}
-[data-testid="stSidebar"] {background: rgba(10,21,39,.94);}
+[data-testid="stAppViewContainer"] {background:#0E1726;}
+[data-testid="stSidebar"] {background:#111D2F;}
+.block-container {max-width:1520px;padding-top:2.25rem;padding-bottom:3rem;}
 [data-testid="stMetric"] {
- padding:14px 17px; border:1px solid rgba(115,211,249,.18);
- border-radius:15px; background:linear-gradient(135deg,rgba(32,64,90,.37),rgba(15,25,48,.28));
- backdrop-filter:blur(12px); box-shadow:0 6px 24px rgba(0,0,0,.14);
+ padding:14px 16px; border:1px solid #2B3E55;
+ border-radius:10px; background:#152338;
 }
 [data-testid="stPlotlyChart"] {
- background:linear-gradient(145deg,rgba(48,80,117,.20),rgba(12,24,48,.21));
- border:1px solid rgba(111,203,241,.19); border-radius:18px;
- padding:8px; backdrop-filter:blur(14px); box-shadow:0 8px 30px rgba(0,0,0,.12);
+ background:#121F31; border:1px solid #26394F; border-radius:10px;
+ padding:8px;
 }
-/* Let the complete 14-tab workspace remain navigable on smaller screens. */
 [data-testid="stTabs"] [role="tablist"] {
-  overflow-x:auto;
-  max-width:100%;
-  scrollbar-width:thin;
-  scroll-snap-type:x proximity;
+ overflow-x:auto; max-width:100%; scrollbar-width:thin;
+ gap:0.4rem; padding-bottom:0.25rem;
 }
 [data-testid="stTabs"] [role="tab"] {
-  white-space:nowrap;
-  flex-shrink:0;
-  scroll-snap-align:start;
+ white-space:nowrap; flex-shrink:0; font-weight:600;
+ min-height:42px;
 }
+[data-testid="stTabs"] [role="tab"]:focus-visible {
+ outline:2px solid #7DD3FC; outline-offset:-2px;
+}
+[data-testid="stDataFrame"] {max-width:100%;}
 @media(max-width:760px) {
-  .block-container {padding:0.8rem 0.7rem 3rem;}
-  [data-testid="stMetric"] {padding:9px 10px;}
-  [data-testid="stPlotlyChart"] {padding:2px;}
-  [data-testid="stDataFrame"] {max-width:100%;overflow-x:auto;}
-  h1 {font-size:1.65rem!important;}
+ .block-container {padding:1.15rem 0.85rem 3rem;}
+ [data-testid="stMetric"] {padding:10px 12px;}
+ [data-testid="stPlotlyChart"] {padding:2px;}
+ h1 {font-size:1.8rem!important;}
 }
 </style>
 """, unsafe_allow_html=True)
 
-st.title("🚐 FleetIQ")
-st.subheader("Commercial Vehicle Research & Fleet Planning")
+st.title("FleetIQ")
+st.subheader("Commercial Vehicle Intelligence")
+active_page = create_navigation()
+st.caption("Analytical backend: " + backend_status(DATA_DIR))
+st.sidebar.select_slider("Shared calendar-year reporting window", options=list(range(2015, 2026)), value=(2015, 2025), key="overview_normalized_years")
 st.caption(
     "Explore documented issues, OEM maintenance, recall campaigns, vehicle reports, " 
     "and illustrative business costs. NHTSA counts describe reported complaints, "
@@ -193,67 +199,46 @@ st.caption(
 
 summary_path = DATA_DIR / "summary.csv"
 complaints_path = DATA_DIR / "complaints.csv"
-if not summary_path.is_file() or not complaints_path.is_file():
-    st.error("FleetIQ datasets were not found. Run the GitHub Actions refresh first so data/summary.csv and data/complaints.csv exist.")
-    st.stop()
-
+data_available = True
 try:
-    summary, complaints = load_data(
-        summary_path.stat().st_mtime_ns, complaints_path.stat().st_mtime_ns
-    )
+    summary, complaints = load_data(summary_path.stat().st_mtime_ns, complaints_path.stat().st_mtime_ns)
+    if summary.empty or complaints.empty:
+        raise ValueError("Complaint snapshot is empty")
 except (OSError, ValueError, pd.errors.ParserError) as exc:
-    st.error(f"Unable to read FleetIQ datasets: {exc}")
-    st.stop()
-
-if summary.empty or complaints.empty:
-    st.warning("The downloaded datasets are empty.")
-    st.stop()
-
+    data_available = False
+    st.warning("Public complaint data unavailable. Independent planning tools remain accessible.")
+    summary = pd.DataFrame(columns=["vehicle","vehicle_class","model_year","complaint_count","component_records"])
+    complaints = pd.DataFrame(columns=["odi_number","vehicle","vehicle_class","model_year","component","date_received","mileage","crash","fire","description"])
+    complaints["received_date"] = pd.Series(dtype="datetime64[ns]")
 classes = sorted(summary["vehicle_class"].dropna().unique().tolist())
 years = sorted(summary["model_year"].dropna().astype(int).unique().tolist())
-
 st.sidebar.header("Comparison filters")
-default_classes = [
-    name for name in ["Full-size cargo van", "Compact cargo van", "Electric cargo van"]
-    if name in classes
-]
-selected_classes = st.sidebar.multiselect(
-    "Vehicle categories", options=classes, default=default_classes or classes
-)
-
-class_filtered = summary[summary["vehicle_class"].isin(selected_classes)]
-vehicle_options = sorted(class_filtered["vehicle"].unique().tolist())
-priority = ["Ford Transit", "Ram ProMaster", "Mercedes Sprinter", "Chevrolet Express"]
-default_vehicles = [x for x in priority if x in vehicle_options][:4]
-if not default_vehicles:
-    default_vehicles = vehicle_options[:4]
-selected_vehicles = st.sidebar.multiselect(
-    "Compare vehicle platforms", vehicle_options, default=default_vehicles
-)
-default_start = 2018 if 2018 in years else years[0]
-default_end = 2023 if 2023 in years else years[-1]
-start_year, end_year = st.sidebar.select_slider(
-    "Model-year range", options=years, value=(default_start, default_end)
-)
-
-if not selected_classes or not selected_vehicles:
-    st.info("Select at least one category and one vehicle platform to compare.")
+st.sidebar.caption("Complaint evidence filters do not restrict independent planning tools.")
+default_classes = [name for name in ["Full-size cargo van","Compact cargo van","Electric cargo van"] if name in classes]
+selected_classes = st.sidebar.multiselect("Vehicle categories",classes,default=default_classes or classes,key="filter_classes")
+vehicle_options = sorted(summary.loc[summary.vehicle_class.isin(selected_classes),"vehicle"].unique().tolist())
+priority = ["Ford Transit","Ram ProMaster","Mercedes Sprinter","Chevrolet Express"]
+default_vehicles = [v for v in priority if v in vehicle_options] or vehicle_options[:4]
+selected_vehicles = st.sidebar.multiselect("Compare vehicle platforms",vehicle_options,default=default_vehicles,key="filter_vehicles")
+if years:
+    default_start=2018 if 2018 in years else years[0]
+    default_end=2023 if 2023 in years else years[-1]
+    start_year,end_year=st.sidebar.select_slider("Model-year range",options=years,value=(default_start,default_end),key="filter_years")
+else:
+    start_year,end_year=2015,2026
+summary_filtered = summary.loc[summary.vehicle_class.isin(selected_classes)&summary.vehicle.isin(selected_vehicles)&pd.to_numeric(summary.model_year,errors="coerce").between(start_year,end_year)].copy()
+complaints_filtered = complaints.loc[complaints.vehicle_class.isin(selected_classes)&complaints.vehicle.isin(selected_vehicles)&pd.to_numeric(complaints.model_year,errors="coerce").between(start_year,end_year)].copy()
+filter_available = not summary_filtered.empty and not complaints_filtered.empty
+filtered_pages={"Problem categories","Component deep dive","Problem Intelligence","Reported incidents","Complaint records"}
+data_pages=filtered_pages|{"Executive Overview","Compare vehicles","Failure Hotspots","Sales data","Vehicle report"}
+if active_page in data_pages and not data_available:
+    st.info("This feature requires the public complaint snapshot. Choose another section or restore the source files.")
     st.stop()
-
-summary_filtered = summary.loc[
-    summary["vehicle_class"].isin(selected_classes)
-    & summary["vehicle"].isin(selected_vehicles)
-    & summary["model_year"].between(start_year, end_year)
-].copy()
-complaints_filtered = complaints.loc[
-    complaints["vehicle_class"].isin(selected_classes)
-    & complaints["vehicle"].isin(selected_vehicles)
-    & complaints["model_year"].between(start_year, end_year)
-].copy()
-
-if summary_filtered.empty:
-    st.warning("No complaint records match these selections. An absent row is not proof of zero complaints.")
+if active_page in filtered_pages and not filter_available:
+    st.info("No complaint records match the comparison filters. Adjust the sidebar filters or choose another feature.")
     st.stop()
+if not filter_available:
+    st.sidebar.info("No matching complaint evidence; independent tools remain available.")
 
 # If one ODI number has multiple component rows, count it only once per vehicle/year.
 unique_keys = ["vehicle", "model_year", "odi_number"]
@@ -274,100 +259,102 @@ mileage_reported = int(mileage_by_complaint["reported_mileage"].notna().sum())
 mileage_total = len(mileage_by_complaint)
 mileage_coverage = 100 * mileage_reported / mileage_total if mileage_total else 0
 
-render_normalized_overview(complaints, DATA_DIR)
-st.divider()
+if active_page == "Executive Overview":
+    render_snapshot_overview(complaints, DATA_DIR)
+    render_normalized_overview(complaints, DATA_DIR, window=st.session_state['overview_normalized_years'])
+    st.divider()
 
-metric1, metric2, metric3, metric4 = st.columns(4)
-main_window = st.session_state.get("overview_normalized_years", (2015, 2025))
-main_sales = eligible_sales(str(DATA_DIR), *main_window)
-main_reports = complaints.loc[
-    complaints["vehicle"].isin(selected_vehicles)
-    & complaints["vehicle"].isin(main_sales.index)
-    & complaints["received_date"].dt.year.between(*main_window)
-].drop_duplicates(["vehicle", "odi_number"])
-main_units = main_sales.reindex(selected_vehicles).dropna().sum()
-main_index = 1000 * len(main_reports) / main_units if main_units > 0 else None
-metric1.metric("Reports / 1,000 sold", f"{main_index:.2f}" if main_index is not None else "N/A")
-metric2.metric("Eligible sales platforms", len(eligible_sales(str(DATA_DIR), *st.session_state.get("overview_normalized_years", (2015, 2025)))))
-metric3.metric("Platforms", f"{summary_filtered['vehicle'].nunique():,}")
-metric4.metric("Model years", f"{summary_filtered['model_year'].nunique():,}")
+    metric1, metric2, metric3, metric4 = st.columns(4)
+    main_window = st.session_state.get("overview_normalized_years", (2015, 2025))
+    main_sales = eligible_sales(str(DATA_DIR), *main_window)
+    main_reports = complaints.loc[
+        complaints["vehicle"].isin(selected_vehicles)
+        & complaints["vehicle"].isin(main_sales.index)
+        & complaints["received_date"].dt.year.between(*main_window)
+    ].drop_duplicates(["vehicle", "odi_number"])
+    main_units = main_sales.reindex(selected_vehicles).dropna().sum()
+    main_index = 1000 * len(main_reports) / main_units if main_units > 0 else None
+    st.caption("Selected platforms · reporting index uses the calendar-year window; platform/model-year counts use sidebar filters.")
+    metric1.metric("Reports / 1,000 sold", f"{main_index:.2f}" if main_index is not None else "N/A")
+    metric2.metric("Selected eligible platforms", len(main_sales.index.intersection(selected_vehicles)))
+    metric3.metric("Platforms", f"{summary_filtered['vehicle'].nunique():,}")
+    metric4.metric("Model years", f"{summary_filtered['model_year'].nunique():,}")
 
-st.caption(
-    f"Mileage availability: {mileage_reported:,} of {mileage_total:,} unique complaints "
-    f"({mileage_coverage:.1f}%) have usable reported mileage. "
-    "Unreported or nonpositive mileage is excluded from mileage calculations."
-)
+    st.caption(
+        f"Mileage availability: {mileage_reported:,} of {mileage_total:,} unique complaints "
+        f"({mileage_coverage:.1f}%) have usable reported mileage. "
+        "Unreported or nonpositive mileage is excluded from mileage calculations."
+    )
 
-st.info(
-    "Underlying complaint charts show **report counts**; the primary cross-vehicle metric is the sales-normalized reporting index. Higher counts may reflect more vehicles "
-    "sold, more years on the road, or greater mileage—not necessarily lower reliability. "
-    "Missing model-year rows are left blank, not treated as zero."
-)
+    st.info(
+        "Underlying complaint charts show **report counts**; the primary cross-vehicle metric is the sales-normalized reporting index. Higher counts may reflect more vehicles "
+        "sold, more years on the road, or greater mileage—not necessarily lower reliability. "
+        "Missing model-year rows are left blank, not treated as zero."
+    )
 
-hotspots_tab, overview_tab, components_tab, detail_tab, intelligence_tab, severity_tab, records_tab, sales_tab, repair_tab, maintenance_tab, recalls_tab, ownership_tab, report_tab, fleet_tab = st.tabs(
-    ["Failure Hotspots", "Compare vehicles", "Problem categories", "Component deep dive", "Problem Intelligence", "Reported incidents", "Complaint records", "Sales data", "Repair costs", "Maintenance timing", "Safety recalls", "Ownership economics", "Vehicle report", "Fleet workspace"]
-)
-
-with overview_tab:
+if active_page == "Compare vehicles":
     st.markdown("### Sales-normalized comparison")
     st.caption("Primary comparison: NHTSA reports received per 1,000 U.S. vehicles sold over the selected calendar-year period.")
     render_normalized_overview(complaints, DATA_DIR, key_prefix="compare")
     st.divider()
-    render_age_matched_comparison(complaints, NEON_PALETTE)
-    with st.expander("Underlying complaint counts and model-year trends", expanded=False):
-        st.markdown("#### Total complaints in selected model years")
-        totals = (
-            summary_filtered.groupby(["vehicle", "vehicle_class"], as_index=False)
-            .agg(
-                unique_complaints=("complaint_count", "sum"),
-                component_records=("component_records", "sum"),
-                model_years_with_records=("model_year", "nunique"),
+    render_age_matched_comparison(complaints, NEON_PALETTE, DATA_DIR)
+    if not filter_available:
+        st.info("No complaint records match the sidebar filters; calendar-year and age comparisons above remain available.")
+    if filter_available:
+        with st.expander("Underlying complaint counts and model-year trends", expanded=False):
+            st.markdown("#### Total complaints in selected model years")
+            totals = (
+                summary_filtered.groupby(["vehicle", "vehicle_class"], as_index=False)
+                .agg(
+                    unique_complaints=("complaint_count", "sum"),
+                    component_records=("component_records", "sum"),
+                    model_years_with_records=("model_year", "nunique"),
+                )
+                .sort_values("unique_complaints", ascending=False)
             )
-            .sort_values("unique_complaints", ascending=False)
-        )
-        # Complaint IDs across different years/platforms should not be summed twice.
-        verified_totals = (
-            complaint_level.groupby("vehicle")["odi_number"].nunique()
-        )
-        totals["unique_complaints"] = totals["vehicle"].map(verified_totals).fillna(0).astype(int)
-        st.dataframe(
-            totals.rename(columns={
-                "vehicle": "Vehicle", "vehicle_class": "Category",
-                "unique_complaints": "Unique complaints",
-                "component_records": "Component records",
-                "model_years_with_records": "Years with reports",
-            }),
-            hide_index=True,
-            use_container_width=True,
-        )
-        neon_bar(totals.set_index("vehicle")["unique_complaints"], x_label="Vehicle platform", y_label="Unique complaints")
+            # Complaint IDs across different years/platforms should not be summed twice.
+            verified_totals = (
+                complaint_level.groupby("vehicle")["odi_number"].nunique()
+            )
+            totals["unique_complaints"] = totals["vehicle"].map(verified_totals).fillna(0).astype(int)
+            st.dataframe(
+                totals.rename(columns={
+                    "vehicle": "Vehicle", "vehicle_class": "Category",
+                    "unique_complaints": "Unique complaints",
+                    "component_records": "Component records",
+                    "model_years_with_records": "Years with reports",
+                }),
+                hide_index=True,
+                use_container_width=True,
+            )
+            neon_bar(totals.set_index("vehicle")["unique_complaints"], x_label="Vehicle platform", y_label="Unique complaints")
     
-        st.markdown("#### Compare the same model years")
-        trend = summary_filtered.pivot(
-            index="model_year", columns="vehicle", values="complaint_count"
-        ).sort_index()
-        # Treat model years as categories to avoid axis labels like 2,016.
-        trend_chart = trend.copy()
-        trend_chart.index = trend_chart.index.astype(int).astype(str)
-        trend_chart.index.name = "Model year"
-        neon_line(trend_chart, x_label="Model year", y_label="Unique complaints")
+            st.markdown("#### Compare the same model years")
+            trend = summary_filtered.pivot(
+                index="model_year", columns="vehicle", values="complaint_count"
+            ).sort_index()
+            # Treat model years as categories to avoid axis labels like 2,016.
+            trend_chart = trend.copy()
+            trend_chart.index = trend_chart.index.astype(int).astype(str)
+            trend_chart.index.name = "Model year"
+            neon_line(trend_chart, x_label="Model year", y_label="Unique complaints")
     
-        # Format a display-only copy so missing values show as a dash, not None.
-        # Keep true nulls in the underlying trend table and line chart.
-        trend_display = trend.copy()
-        trend_display.index = trend_display.index.astype(int).astype(str)
-        trend_display.index.name = "Model year"
-        trend_display = trend_display.apply(
-            lambda col: col.map(lambda value: "—" if pd.isna(value) else f"{int(value):,}")
-        )
-        st.dataframe(trend_display, use_container_width=True)
-        st.caption(
-            "Blank cells mean the pipeline has no matched complaint records for that platform/year. "
-            "They must not be interpreted as zero until coverage is verified."
-        )
+            # Format a display-only copy so missing values show as a dash, not None.
+            # Keep true nulls in the underlying trend table and line chart.
+            trend_display = trend.copy()
+            trend_display.index = trend_display.index.astype(int).astype(str)
+            trend_display.index.name = "Model year"
+            trend_display = trend_display.apply(
+                lambda col: col.map(lambda value: "—" if pd.isna(value) else f"{int(value):,}")
+            )
+            st.dataframe(trend_display, use_container_width=True)
+            st.caption(
+                "Blank cells mean the pipeline has no matched complaint records for that platform/year. "
+                "They must not be interpreted as zero until coverage is verified."
+            )
     
-with components_tab:
-    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles)
+if active_page == "Problem categories":
+    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles) if data_available else None
     st.divider()
     st.markdown("#### Most frequently reported components")
     components = (
@@ -432,12 +419,12 @@ def component_system(component):
     return "Other / unspecified"
 
 
-with detail_tab:
-    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles)
+if active_page == "Component deep dive":
+    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles) if data_available else None
     st.divider()
     st.markdown("#### Component-level complaint investigation")
     st.caption("Identify recurring systems, affected model years, available odometer readings, and original NHTSA narratives.")
-    detail_vehicle = st.selectbox("Vehicle platform", selected_vehicles, key="detail_vehicle")
+    detail_vehicle = st.selectbox("Vehicle platform", sorted(complaints_filtered.vehicle.unique()), key="detail_vehicle")
     detail_rows = complaints_filtered.loc[
         complaints_filtered["vehicle"].eq(detail_vehicle)
     ].copy()
@@ -539,7 +526,7 @@ with detail_tab:
     st.dataframe(evidence[evidence_cols], hide_index=True, use_container_width=True)
     st.download_button(
         "Download selected complaint evidence (CSV)",
-        data=evidence[evidence_cols].to_csv(index=False).encode("utf-8"),
+        data=safe_csv(evidence[evidence_cols]),
         file_name="fleetiq_component_evidence.csv",
         mime="text/csv",
         key="component_evidence_download",
@@ -551,9 +538,8 @@ with detail_tab:
 
 # The enriched dataset is produced by analyze_complaints.py, not by app.py.
 # Keep the original NHTSA complaint archive unchanged.
-@st.cache_data(show_spinner=False)
 def load_problem_analysis(file_mtime):
-    analysis = pd.read_csv(
+    analysis = read_reference(
         DATA_DIR / "problem_analysis.csv",
         dtype={"odi_number": "string"},
         low_memory=False,
@@ -583,8 +569,8 @@ def load_problem_analysis(file_mtime):
     return analysis
 
 
-with intelligence_tab:
-    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles)
+if active_page == "Problem Intelligence":
+    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles) if data_available else None
     st.divider()
     st.markdown("#### Problem Intelligence — reported issues by vehicle age")
     st.caption(
@@ -802,13 +788,13 @@ with intelligence_tab:
                     )
                     st.download_button(
                         "Download issue evidence (CSV)",
-                        data=evidence[evidence_cols].to_csv(index=False).encode("utf-8"),
+                        data=safe_csv(evidence[evidence_cols]),
                         file_name="fleetiq_problem_intelligence_evidence.csv",
                         mime="text/csv", key="intelligence_download"
                     )
 
-with severity_tab:
-    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles)
+if active_page == "Reported incidents":
+    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles) if data_available else None
     st.divider()
     st.markdown("#### Reported crash, fire, and mileage indicators")
     # Flags are consolidated across component records for each ODI ID.
@@ -872,8 +858,8 @@ with severity_tab:
         "interpreted as expected vehicle failure mileage."
     )
 
-with records_tab:
-    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles)
+if active_page == "Complaint records":
+    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles) if data_available else None
     st.divider()
     st.markdown("#### Underlying NHTSA complaint records")
     available_components = sorted(complaints_filtered["component"].dropna().unique().tolist())
@@ -919,13 +905,13 @@ with records_tab:
     st.dataframe(records[display_cols], hide_index=True, use_container_width=True)
     st.download_button(
         "Download filtered complaint records (CSV)",
-        data=records[display_cols].to_csv(index=False).encode("utf-8"),
+        data=safe_csv(records[display_cols]),
         file_name="fleetiq_filtered_complaints.csv",
         mime="text/csv",
     )
 
-with sales_tab:
-    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles)
+if active_page == "Sales data":
+    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles) if data_available else None
     st.divider()
     st.markdown("#### Vehicle Sales Intelligence")
     st.caption(
@@ -943,7 +929,7 @@ with sales_tab:
         st.warning("Cleaned sales data is missing. Run `python clean_sales.py`.")
     else:
         try:
-            sales = pd.read_csv(sales_path)
+            sales = read_reference(sales_path)
             missing_columns = sales_required - set(sales.columns)
             if missing_columns:
                 st.error(
@@ -1203,7 +1189,7 @@ with sales_tab:
                         )
                         st.download_button(
                             "Download filtered sales CSV",
-                            data=sales_subset.to_csv(index=False).encode("utf-8"),
+                            data=safe_csv(sales_subset),
                             file_name="fleetiq_sales_filtered.csv",
                             mime="text/csv",
                             key="sales_csv_download",
@@ -1231,8 +1217,8 @@ def hotspot_level(pct, count):
     return "Lower share", "#00F5D4"
 
 
-with hotspots_tab:
-    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles)
+if active_page == "Failure Hotspots":
+    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles) if data_available else None
     st.divider()
     st.markdown("#### Failure Hotspots — Reported Vehicle Systems")
     st.caption(
@@ -1402,7 +1388,7 @@ with hotspots_tab:
             )
             st.download_button(
                 "Download hotspot complaint evidence",
-                data=evidence[evidence_cols].to_csv(index=False).encode("utf-8"),
+                data=safe_csv(evidence[evidence_cols]),
                 file_name="fleetiq_hotspot_evidence.csv", mime="text/csv",
                 key="hotspot_evidence_download",
             )
@@ -1420,37 +1406,52 @@ st.caption(
 )
 
 
-with repair_tab:
-    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles)
+if active_page == "Repair costs":
+    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles) if data_available else None
     st.divider()
     render_repair_cost_tab(DATA_DIR)
+    render_downtime(DATA_DIR)
 
-with maintenance_tab:
-    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles)
+if active_page == "Maintenance timing":
+    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles) if data_available else None
     st.divider()
     render_maintenance_tab(DATA_DIR)
+    render_maintenance_budget(DATA_DIR)
 
 
-with recalls_tab:
-    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles)
+if active_page == "Safety recalls":
+    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles) if data_available else None
     st.divider()
     render_recall_tab()
 
-with ownership_tab:
-    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles)
+if active_page == "Ownership economics":
+    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles) if data_available else None
     st.divider()
     render_ownership_tab()
+    render_procurement(DATA_DIR, complaints)
 
 
-with report_tab:
-    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles)
+if active_page == "Vehicle report":
+    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles) if data_available else None
     st.divider()
     render_vehicle_report(DATA_DIR, complaints)
 
-with fleet_tab:
-    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles)
+if active_page == "Fleet workspace":
+    render_tab_sales_context(complaints, DATA_DIR, selected_vehicles) if data_available else None
     st.divider()
     render_fleet_workspace()
     st.divider()
     render_profitability()
+    render_break_even()
+    render_fleet_expansion()
     render_prediction_readiness()
+
+
+if active_page == "Data Engineering Explorer":
+    try:
+        render_engineering_explorer(DATA_DIR)
+    except (OSError, ValueError, KeyError) as exc:
+        st.warning("Engineering evidence unavailable for the selected workstream. Restore the validated snapshot and retry.")
+
+if active_page == "About & Methodology":
+    render_methodology()

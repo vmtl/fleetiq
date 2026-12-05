@@ -86,7 +86,7 @@ VEHICLE_PATTERNS = [
      r"^5500(?:[- ]CAB[- ]CHASSIS)?$"),
     ("Chevrolet", "Chevrolet G4500", "Box-truck capable chassis", r"^G[- ]?4500$"),
     ("Chevrolet", "Chevrolet Low Cab Forward", "Box-truck capable chassis",
-     r"^LOW[- ]CAB[- ]FORWARD(?:[- ](?:4500|5500|6500))?$"),
+     r"^LOW[- ]CAB[- ]FORWARD(?:[- ](?:3500|3500HD|4500|5500|6500))?$"),
     ("Chevrolet", "Chevrolet Medium Duty", "Box-truck capable chassis",
      r"^(?:SILVERADO[- ]?)?(?:4500|5500|6500)(?:[- ]?HD)?$"),
     ("Isuzu", "Isuzu NPR", "Box-truck capable chassis", r"^NPR(?:[- ].*)?$"),

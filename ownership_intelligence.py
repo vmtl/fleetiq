@@ -28,7 +28,7 @@ def annual_ownership_cost(
     vals = [purchase_price, resale_value, miles_per_year, mpg, fuel_price,
             insurance_annual, maintenance_per_mile, repairs_annual,
             other_annual, financing_total, downtime_days_annual, downtime_cost_day]
-    if ownership_years <= 0 or mpg <= 0:
+    if not isfinite(float(ownership_years)) or ownership_years <= 0 or ownership_years % 1 != 0 or mpg <= 0:
         raise ValueError("Years and fuel efficiency must be greater than zero")
     if any(not isfinite(float(v)) or float(v) < 0 for v in vals):
         raise ValueError("Cost inputs must be finite and nonnegative")

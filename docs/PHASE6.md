@@ -1,0 +1,2 @@
+# Phase 6
+Engineering Explorer uses six selectable workstreams inside the existing navigation section, live DuckDB metadata and foreign-key introspection, fixed parameterized queries, actual source hashes, validation/coverage and narrative evaluation, bounded measured benchmarks and pinned historical GitHub CI evidence. CI archives fresh benchmark results (including source manifest) separately; runtime benchmark values are measured on demand and tied to snapshot and repetition count. No arbitrary SQL. No production deploy. Browser-level responsiveness remains Phase 7.

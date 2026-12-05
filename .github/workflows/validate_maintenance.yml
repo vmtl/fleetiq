@@ -58,12 +58,10 @@ jobs:
           app = AppTest.from_file("app.py", default_timeout=90).run()
           if app.exception:
               raise AssertionError(str(app.exception))
-          tabs = [t.label for t in app.tabs]
-          print("Live Streamlit tabs:", tabs)
-          assert len(tabs) == 14, tabs
-          assert "Maintenance timing" in tabs
-          assert not app.exception
-          assert "Repair costs" in tabs
-          assert "Fleet workspace" in tabs
-          assert "Vehicle report" in tabs
+          from navigation import assert_navigation,visit
+          assert_navigation(app)
+          visit(app,"Maintenance Intelligence","Maintenance timing")
+          visit(app,"Maintenance Intelligence","Repair costs")
+          visit(app,"Fleet Operations","Fleet workspace")
+          visit(app,"Vehicle Intelligence","Vehicle report")
           PY

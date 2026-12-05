@@ -7,6 +7,7 @@ from datetime import date
 from pathlib import Path
 
 import pandas as pd
+from snapshot_access import read_reference, snapshot_version, backend_status
 import streamlit as st
 from normalized_overview import eligible_sales
 
@@ -99,8 +100,8 @@ def render_vehicle_report(data_dir: Path, complaints: pd.DataFrame) -> None:
     miles = c.number_input("Odometer", min_value=0, max_value=1000000,
                            value=100000, step=5000, key="report_miles")
     try:
-        schedules = pd.read_csv(data_dir / "maintenance_schedules.csv")
-        prices = pd.read_csv(data_dir / "repair_costs.csv")
+        schedules = read_reference(data_dir / "maintenance_schedules.csv")
+        prices = read_reference(data_dir / "repair_costs.csv")
         result = vehicle_report(
             complaints, schedules, prices, vehicle, int(year), int(miles)
         )

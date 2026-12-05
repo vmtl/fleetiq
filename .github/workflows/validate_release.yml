@@ -63,9 +63,11 @@ jobs:
           app = AppTest.from_file("app.py", default_timeout=90).run()
           if app.exception:
               raise AssertionError(str(app.exception))
-          labels = [t.label for t in app.tabs]
-          print("FleetIQ tabs:", labels)
-          assert len(labels) == 14, labels
-          for title in ("Maintenance timing", "Repair costs", "Safety recalls", "Ownership economics", "Failure Hotspots", "Vehicle report", "Fleet workspace"):
-              assert title in labels, title
+          from navigation import assert_navigation,visit
+          assert_navigation(app)
+          visit(app,"Vehicle Intelligence","Failure Hotspots")
+          visit(app,"Vehicle Intelligence","Vehicle report")
+          visit(app,"Maintenance Intelligence","Safety recalls")
+          visit(app,"Ownership Economics","Ownership economics")
+          visit(app,"Fleet Operations","Fleet workspace")
           PY

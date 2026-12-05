@@ -1,0 +1,183 @@
+name: FleetIQ v2 isolated validation
+on:
+  push:
+    branches: ['release/fleetiq-v2']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 21276ee44433c995175c3798b06c0235b0bc1c05
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q
+  duckdb:
+    needs: baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-v2.txt
+      - name: Check dependency consistency and capture installed versions
+        run: |
+          python -m pip check
+          python -m pip freeze > /tmp/fleetiq-dependencies.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installed-dependencies
+          path: /tmp/fleetiq-dependencies.txt
+      - name: Regenerate narrative outputs from committed complaints
+        run: python analyze_complaints.py
+      - run: python -m pytest -q
+      - run: python -m database.build_database --output /tmp/fleetiq.duckdb
+      - name: Measure SQL and pandas benchmark on validated snapshot
+        run: python engineering_explorer.py --database /tmp/fleetiq.duckdb --output /tmp/fleetiq-benchmark.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: measured-engineering-benchmark
+          path: /tmp/fleetiq-benchmark.json
+      - run: python quality_coverage.py
+      - run: python evaluate_narratives.py
+      - name: Existing application smoke test (strict DuckDB and CSV fallback)
+        run: |
+          python - <<'PY'
+          from streamlit.testing.v1 import AppTest
+          import os
+          for backend in ('strict','csv'):
+              os.environ['FLEETIQ_BACKEND']=backend
+              app = AppTest.from_file('app.py', default_timeout=180).run()
+              assert not app.exception, app.exception
+              from navigation import assert_navigation
+              assert_navigation(app)
+              assert any(('Analytical backend: DuckDB' if backend=='strict' else 'Analytical backend: CSV fallback') in c.value for c in app.caption)
+          PY
+      - name: Exercise every application route and record rerun timings
+        run: python qa_navigation.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: measured-navigation-profile
+          path: /tmp/fleetiq-navigation-profile.json
+      - name: Exercise engineering workstreams in strict and CSV modes
+        run: |
+          python - <<'PY'
+          import os
+          from streamlit.testing.v1 import AppTest
+          os.environ['FLEETIQ_BACKEND']='strict'
+          app=AppTest.from_string("from pathlib import Path\nfrom engineering_explorer_ui import render_engineering_explorer\nrender_engineering_explorer(Path('data'))",default_timeout=90).run()
+          for section in ('Schema & ERD','SQL laboratory','Quality & evaluation','Performance','CI & case study'):
+              app.radio(key='eng_section').set_value(section).run()
+              assert not app.exception, app.exception
+              if section=='Performance':
+                  app.button(key='eng_run_benchmark').click().run()
+                  assert not app.exception, app.exception
+                  assert any(m.label=='Result parity' and m.value=='Passed' for m in app.metric)
+          os.environ['FLEETIQ_BACKEND']='csv'
+          app.radio(key='eng_section').set_value('SQL laboratory').run()
+          assert not app.exception, app.exception
+          assert any('requires DuckDB' in i.value for i in app.info)
+          PY
+
+      - name: Archive validated derived outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: validated-narrative-outputs
+          path: |
+            data/problem_analysis.csv
+            data/problem_summary.csv
+  browser-qa:
+    needs: duckdb
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-v2.txt playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python qa_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-qa-desktop-mobile
+          path: /tmp/fleetiq-browser-qa
+  fresh-ingestion:
+    if: github.ref == 'refs/heads/release/fleetiq-v2' && github.event_name == 'push'
+    needs: duckdb
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-v2.txt
+      - name: Fresh NHTSA refresh (isolated, no publishing)
+        run: |
+          python refresh_data.py
+          python analyze_complaints.py
+          python -m database.build_database --output /tmp/fleetiq-fresh.duckdb
+          python quality_coverage.py
+          python -m pytest -q
+          python evaluate_narratives.py
+          FLEETIQ_BACKEND=strict python - <<'PY'
+          from streamlit.testing.v1 import AppTest
+          app=AppTest.from_file('app.py',default_timeout=180).run()
+          assert not app.exception, app.exception
+          from navigation import assert_navigation
+          assert_navigation(app)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validated-fresh-nhtsa-datasets
+          path: |
+            data/complaints.csv
+            data/summary.csv
+            data/problem_analysis.csv
+            data/problem_summary.csv
+            data/model_inventory.csv
+            data/unmatched_models.csv
+            data/data_quality.json
+            data/refresh_status.json
+
+  publish-development-data:
+    if: github.ref == 'refs/heads/release/fleetiq-v2' && github.event_name == 'push'
+    needs: [fresh-ingestion, browser-qa]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: validated-fresh-nhtsa-datasets
+          path: data
+      - name: Commit exactly the validated snapshot to development only
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/release/fleetiq-v2"
+          git fetch origin refs/heads/release/fleetiq-v2
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/complaints.csv data/summary.csv data/problem_analysis.csv data/problem_summary.csv data/model_inventory.csv data/unmatched_models.csv data/data_quality.json data/refresh_status.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish validated NHTSA snapshot on development branch"
+            git push origin HEAD:refs/heads/release/fleetiq-v2
+          fi

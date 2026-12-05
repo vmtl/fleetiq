@@ -25,7 +25,7 @@ Choose a single working U.S. calendar-year sales observation per vehicle namepla
 - `annual_sales_only` means the value may be used for calendar-year sales reporting, **not as a model-year vehicle-exposure denominator**.
 - 2026 is an incomplete calendar year as of this policy date and is not eligible for full-year comparison.
 - A missing observation is not zero sales.
-- The live Streamlit dashboard has not been changed to consume the selection ledger.
+- The application consumes the selection ledger for calendar-year reporting indices; the v2 development branch centralizes annual sales eligibility in DuckDB with a CSV fallback. Selection does not imply manufacturer verification.
 
 ## Reliability metric limitation
 NHTSA complaint counts are self-reported events; calendar-year model-family sales are not the number of operating vehicles of a given model year. Do not label complaints divided by annual sales as a mechanical failure rate or true reliability rate. A future complaint-to-sales index requires a separately documented and defensible temporal matching rule.

@@ -1,0 +1,45 @@
+{
+  "workflow": "FleetIQ v2 isolated validation",
+  "run_id": 47530709770,
+  "head_sha": "2c239d7707516d6295a30f2b09ab9404145adc6f",
+  "published_snapshot_sha": "2ebb05a3db6b65054ab5997fbe658431b180335d",
+  "completed_utc": "2026-12-05T14:31:03Z",
+  "conclusion": "success",
+  "url": "https://github.com/vmtl/fleetiq/actions/runs/47530709770",
+  "jobs": [
+    {
+      "name": "Original regression baseline",
+      "id": 145707036923,
+      "tests_passed": 58,
+      "conclusion": "success"
+    },
+    {
+      "name": "DuckDB integration and both-backend startup",
+      "id": 145707152059,
+      "tests_passed": 112,
+      "conclusion": "success"
+    },
+    {
+      "name": "Fresh NHTSA ingestion and regression",
+      "id": 145707407627,
+      "tests_passed": 112,
+      "conclusion": "success"
+    },
+    {
+      "name": "Development-only dataset publication",
+      "id": 145707775093,
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "Validated fresh NHTSA datasets",
+      "id": 15936799728
+    },
+    {
+      "name": "Validated narrative outputs",
+      "id": 15936539995
+    }
+  ],
+  "scope": "Historical evidence inspected from completed GitHub Actions jobs and logs; not the current run or a live status feed. Artifacts may expire."
+}

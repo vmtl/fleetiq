@@ -6,6 +6,7 @@ cases. A valid row of source-backed maintenance is NOT a complete manual.
 from __future__ import annotations
 from pathlib import Path
 import pandas as pd
+from snapshot_access import read_reference, snapshot_version, backend_status
 import streamlit as st
 from catalog_quality import audit_maintenance_catalog
 
@@ -68,7 +69,7 @@ def coverage_stats(matrix: pd.DataFrame) -> dict:
 def render_coverage_audit(data_dir: Path) -> None:
     st.markdown("##### Manufacturer maintenance catalog coverage — 2014–2026")
     try:
-        catalog = pd.read_csv(data_dir / "maintenance_schedules.csv")
+        catalog = read_reference(data_dir / "maintenance_schedules.csv")
         table = build_coverage_matrix(catalog)
         stats = coverage_stats(table)
         audited, audit_issues = audit_maintenance_catalog(catalog)

@@ -93,14 +93,22 @@ def test_report_refuses_wrong_year_manufacturer_schedules():
          "mileage":125000},
     ])
     repairs = pd.read_csv(ROOT / "data" / "repair_costs.csv")
+    # Controlled fixture: exclude the requested year even as the catalog grows.
+    catalog = schedules()
+    other_years = catalog.loc[~(catalog.model_year_start.le(2025) & catalog.model_year_end.ge(2025))]
     result = vehicle_report(
-        complaints, schedules(), repairs, "Ford Transit", 2025, 125000
+        complaints, other_years, repairs, "Ford Transit", 2025, 125000
     )
     assert result["unique_complaints"] == 0
     assert result["maintenance"].empty
     assert "not a" in report_html(result).lower()
     scoped = vehicle_report(complaints, schedules(), repairs, "Ford Transit", 2024, 125000)
     assert len(scoped["maintenance"]) >= 5
+    assert scoped["maintenance"].model_year_start.eq(2024).all()
+    assert scoped["maintenance"].model_year_end.eq(2024).all()
+    newly_scoped = vehicle_report(complaints, catalog, repairs, "Ford Transit", 2025, 125000)
+    assert not newly_scoped["maintenance"].empty
+    assert newly_scoped["maintenance"].model_year_start.eq(2025).all()
     assert scoped["unique_complaints"] == 0
 
 

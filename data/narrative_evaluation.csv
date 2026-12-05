@@ -1,0 +1,11 @@
+odi_number,expected_specific,expected_issue,annotation_note
+"10640781","true","Engine stalls / loses power","Explicit engine stall"
+"10689597","false","","Recall delay without experienced failure"
+"10689623","true","Engine stalls / loses power","Vehicle stalled"
+"10690525","false","","Vibration without system localization"
+"10714805","true","Brake pedal / booster problem","Spongy pedal"
+"10714868","false","","Warning only"
+"10715051","false","","Mirror design concern outside current taxonomy"
+"10716903","true","Brake pedal / booster problem","Soft brake pedal"
+"10734006","true","Door / latch malfunction","Sliding door latch fails to catch"
+"10734629","true","Steering assist / control failure","Power steering loss; engine loss not established"

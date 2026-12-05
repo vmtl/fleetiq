@@ -38,7 +38,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pandas requests
+          pip install -r requirements-v2.txt
 
       # 4. Download and process NHTSA complaints
       - name: Download and process NHTSA data
@@ -77,6 +77,11 @@ jobs:
           echo ""
           echo "===== UNMATCHED MODEL PREVIEW ====="
           head -n 25 data/unmatched_models.csv
+
+      - name: Build and validate derived analytical snapshot
+        run: |
+          python -m database.build_database --output /tmp/fleetiq.duckdb
+          python -m pytest -q tests/test_duckdb_snapshot.py tests/test_snapshot_access.py
 
       # 7. Commit updated datasets to GitHub
       - name: Commit updated datasets
