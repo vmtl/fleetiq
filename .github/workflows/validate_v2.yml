@@ -43,7 +43,8 @@ jobs:
               os.environ['FLEETIQ_BACKEND']=backend
               app = AppTest.from_file('app.py', default_timeout=180).run()
               assert not app.exception, app.exception
-              assert len(app.tabs)==14
+              from navigation import assert_navigation
+              assert_navigation(app)
               assert any(('Analytical backend: DuckDB' if backend=='strict' else 'Analytical backend: CSV fallback') in c.value for c in app.caption)
           PY
 
@@ -79,7 +80,8 @@ jobs:
           from streamlit.testing.v1 import AppTest
           app=AppTest.from_file('app.py',default_timeout=180).run()
           assert not app.exception, app.exception
-          assert len(app.tabs)==14
+          from navigation import assert_navigation
+          assert_navigation(app)
           PY
       - uses: actions/upload-artifact@v4
         with:

@@ -23,10 +23,12 @@ from business_economics import render_profitability, render_prediction_readiness
 from decision_support_ui import render_procurement, render_break_even
 from advanced_analytics_ui import render_maintenance_budget, render_downtime, render_fleet_expansion
 from age_comparison import render_age_matched_comparison
+from navigation import create_navigation
+from presentation import render_snapshot_overview, render_engineering_intro, render_methodology
 from normalized_overview import render_normalized_overview, render_tab_sales_context, normalized_component_chart, eligible_sales
 
 
-st.set_page_config(page_title="FleetIQ | Fleet Vehicle Comparisons", page_icon="🚐", layout="wide")
+st.set_page_config(page_title="FleetIQ | Commercial Vehicle Intelligence", page_icon="🚐", layout="wide")
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
 # Shared FleetIQ chart palette; chart styling never changes source data.
@@ -151,42 +153,40 @@ def load_data(summary_mtime, complaints_mtime):
 
 st.markdown("""
 <style>
-[data-testid="stAppViewContainer"] {background: radial-gradient(ellipse at 80% 0%, #192b48, #0b1425 44%, #080d1a);}
-[data-testid="stSidebar"] {background: rgba(10,21,39,.94);}
+[data-testid="stAppViewContainer"] {background:#0E1726;}
+[data-testid="stSidebar"] {background:#111D2F;}
+.block-container {max-width:1520px;padding-top:2.25rem;padding-bottom:3rem;}
 [data-testid="stMetric"] {
- padding:14px 17px; border:1px solid rgba(115,211,249,.18);
- border-radius:15px; background:linear-gradient(135deg,rgba(32,64,90,.37),rgba(15,25,48,.28));
- backdrop-filter:blur(12px); box-shadow:0 6px 24px rgba(0,0,0,.14);
+ padding:14px 16px; border:1px solid #2B3E55;
+ border-radius:10px; background:#152338;
 }
 [data-testid="stPlotlyChart"] {
- background:linear-gradient(145deg,rgba(48,80,117,.20),rgba(12,24,48,.21));
- border:1px solid rgba(111,203,241,.19); border-radius:18px;
- padding:8px; backdrop-filter:blur(14px); box-shadow:0 8px 30px rgba(0,0,0,.12);
+ background:#121F31; border:1px solid #26394F; border-radius:10px;
+ padding:8px;
 }
-/* Let the complete 14-tab workspace remain navigable on smaller screens. */
 [data-testid="stTabs"] [role="tablist"] {
-  overflow-x:auto;
-  max-width:100%;
-  scrollbar-width:thin;
-  scroll-snap-type:x proximity;
+ overflow-x:auto; max-width:100%; scrollbar-width:thin;
+ gap:0.4rem; padding-bottom:0.25rem;
 }
 [data-testid="stTabs"] [role="tab"] {
-  white-space:nowrap;
-  flex-shrink:0;
-  scroll-snap-align:start;
+ white-space:nowrap; flex-shrink:0; font-weight:600;
+ min-height:42px;
 }
+[data-testid="stTabs"] [role="tab"]:focus-visible {
+ outline:2px solid #7DD3FC; outline-offset:-2px;
+}
+[data-testid="stDataFrame"] {max-width:100%;}
 @media(max-width:760px) {
-  .block-container {padding:0.8rem 0.7rem 3rem;}
-  [data-testid="stMetric"] {padding:9px 10px;}
-  [data-testid="stPlotlyChart"] {padding:2px;}
-  [data-testid="stDataFrame"] {max-width:100%;overflow-x:auto;}
-  h1 {font-size:1.65rem!important;}
+ .block-container {padding:1.15rem 0.85rem 3rem;}
+ [data-testid="stMetric"] {padding:10px 12px;}
+ [data-testid="stPlotlyChart"] {padding:2px;}
+ h1 {font-size:1.8rem!important;}
 }
 </style>
 """, unsafe_allow_html=True)
 
-st.title("🚐 FleetIQ")
-st.subheader("Commercial Vehicle Research & Fleet Planning")
+st.title("FleetIQ")
+st.subheader("Commercial Vehicle Intelligence")
 st.caption("Analytical backend: " + backend_status(DATA_DIR))
 st.caption(
     "Explore documented issues, OEM maintenance, recall campaigns, vehicle reports, " 
@@ -216,6 +216,7 @@ classes = sorted(summary["vehicle_class"].dropna().unique().tolist())
 years = sorted(summary["model_year"].dropna().astype(int).unique().tolist())
 
 st.sidebar.header("Comparison filters")
+st.sidebar.caption("Vehicle category and model-year filters apply to complaint comparisons. Calendar-year market context and scenario tools have independent controls.")
 default_classes = [
     name for name in ["Full-size cargo van", "Compact cargo van", "Electric cargo van"]
     if name in classes
@@ -277,39 +278,54 @@ mileage_reported = int(mileage_by_complaint["reported_mileage"].notna().sum())
 mileage_total = len(mileage_by_complaint)
 mileage_coverage = 100 * mileage_reported / mileage_total if mileage_total else 0
 
-render_normalized_overview(complaints, DATA_DIR)
-st.divider()
+sections, panels = create_navigation()
+hotspots_tab = panels["Failure Hotspots"]
+overview_tab = panels["Compare vehicles"]
+components_tab = panels["Problem categories"]
+detail_tab = panels["Component deep dive"]
+intelligence_tab = panels["Problem Intelligence"]
+severity_tab = panels["Reported incidents"]
+records_tab = panels["Complaint records"]
+sales_tab = panels["Sales data"]
+repair_tab = panels["Repair costs"]
+maintenance_tab = panels["Maintenance timing"]
+recalls_tab = panels["Safety recalls"]
+ownership_tab = panels["Ownership economics"]
+report_tab = panels["Vehicle report"]
+fleet_tab = panels["Fleet workspace"]
 
-metric1, metric2, metric3, metric4 = st.columns(4)
-main_window = st.session_state.get("overview_normalized_years", (2015, 2025))
-main_sales = eligible_sales(str(DATA_DIR), *main_window)
-main_reports = complaints.loc[
-    complaints["vehicle"].isin(selected_vehicles)
-    & complaints["vehicle"].isin(main_sales.index)
-    & complaints["received_date"].dt.year.between(*main_window)
-].drop_duplicates(["vehicle", "odi_number"])
-main_units = main_sales.reindex(selected_vehicles).dropna().sum()
-main_index = 1000 * len(main_reports) / main_units if main_units > 0 else None
-metric1.metric("Reports / 1,000 sold", f"{main_index:.2f}" if main_index is not None else "N/A")
-metric2.metric("Eligible sales platforms", len(eligible_sales(str(DATA_DIR), *st.session_state.get("overview_normalized_years", (2015, 2025)))))
-metric3.metric("Platforms", f"{summary_filtered['vehicle'].nunique():,}")
-metric4.metric("Model years", f"{summary_filtered['model_year'].nunique():,}")
+with sections["Executive Overview"]:
+    render_snapshot_overview(complaints, DATA_DIR)
+    render_normalized_overview(complaints, DATA_DIR)
+    st.divider()
 
-st.caption(
-    f"Mileage availability: {mileage_reported:,} of {mileage_total:,} unique complaints "
-    f"({mileage_coverage:.1f}%) have usable reported mileage. "
-    "Unreported or nonpositive mileage is excluded from mileage calculations."
-)
+    metric1, metric2, metric3, metric4 = st.columns(4)
+    main_window = st.session_state.get("overview_normalized_years", (2015, 2025))
+    main_sales = eligible_sales(str(DATA_DIR), *main_window)
+    main_reports = complaints.loc[
+        complaints["vehicle"].isin(selected_vehicles)
+        & complaints["vehicle"].isin(main_sales.index)
+        & complaints["received_date"].dt.year.between(*main_window)
+    ].drop_duplicates(["vehicle", "odi_number"])
+    main_units = main_sales.reindex(selected_vehicles).dropna().sum()
+    main_index = 1000 * len(main_reports) / main_units if main_units > 0 else None
+    st.caption("Selected platforms · reporting index uses the calendar-year window; platform/model-year counts use sidebar filters.")
+    metric1.metric("Reports / 1,000 sold", f"{main_index:.2f}" if main_index is not None else "N/A")
+    metric2.metric("Selected eligible platforms", len(main_sales.index.intersection(selected_vehicles)))
+    metric3.metric("Platforms", f"{summary_filtered['vehicle'].nunique():,}")
+    metric4.metric("Model years", f"{summary_filtered['model_year'].nunique():,}")
 
-st.info(
-    "Underlying complaint charts show **report counts**; the primary cross-vehicle metric is the sales-normalized reporting index. Higher counts may reflect more vehicles "
-    "sold, more years on the road, or greater mileage—not necessarily lower reliability. "
-    "Missing model-year rows are left blank, not treated as zero."
-)
+    st.caption(
+        f"Mileage availability: {mileage_reported:,} of {mileage_total:,} unique complaints "
+        f"({mileage_coverage:.1f}%) have usable reported mileage. "
+        "Unreported or nonpositive mileage is excluded from mileage calculations."
+    )
 
-hotspots_tab, overview_tab, components_tab, detail_tab, intelligence_tab, severity_tab, records_tab, sales_tab, repair_tab, maintenance_tab, recalls_tab, ownership_tab, report_tab, fleet_tab = st.tabs(
-    ["Failure Hotspots", "Compare vehicles", "Problem categories", "Component deep dive", "Problem Intelligence", "Reported incidents", "Complaint records", "Sales data", "Repair costs", "Maintenance timing", "Safety recalls", "Ownership economics", "Vehicle report", "Fleet workspace"]
-)
+    st.info(
+        "Underlying complaint charts show **report counts**; the primary cross-vehicle metric is the sales-normalized reporting index. Higher counts may reflect more vehicles "
+        "sold, more years on the road, or greater mileage—not necessarily lower reliability. "
+        "Missing model-year rows are left blank, not treated as zero."
+    )
 
 with overview_tab:
     st.markdown("### Sales-normalized comparison")
@@ -1461,3 +1477,10 @@ with fleet_tab:
     render_break_even()
     render_fleet_expansion()
     render_prediction_readiness()
+
+
+with sections["Data Engineering Explorer"]:
+    render_engineering_intro(DATA_DIR)
+
+with sections["About & Methodology"]:
+    render_methodology()

@@ -65,7 +65,8 @@ jobs:
               raise AssertionError(str(app.exception))
           labels = [t.label for t in app.tabs]
           print("FleetIQ tabs:", labels)
-          assert len(labels) == 14, labels
+          from navigation import assert_navigation
+          assert_navigation(app)
           for title in ("Maintenance timing", "Repair costs", "Safety recalls", "Ownership economics", "Failure Hotspots", "Vehicle report", "Fleet workspace"):
               assert title in labels, title
           PY
