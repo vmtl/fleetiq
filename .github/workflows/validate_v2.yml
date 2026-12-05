@@ -1,0 +1,40 @@
+name: FleetIQ v2 isolated validation
+on:
+  push:
+    branches: ['release/fleetiq-v2']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 21276ee44433c995175c3798b06c0235b0bc1c05
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q
+  duckdb:
+    needs: baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-v2.txt
+      - run: python -m pytest -q
+      - run: python -m database.build_database --output /tmp/fleetiq.duckdb
+      - name: Existing application smoke test
+        run: |
+          python - <<'PY'
+          from streamlit.testing.v1 import AppTest
+          app = AppTest.from_file('app.py', default_timeout=90).run()
+          assert not app.exception, app.exception
+          assert len(app.tabs)==14
+          PY
