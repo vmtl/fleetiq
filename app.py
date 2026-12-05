@@ -20,6 +20,7 @@ from ownership_intelligence import render_ownership_tab
 from vehicle_report import render_vehicle_report
 from fleet_workspace import render_fleet_workspace
 from business_economics import render_profitability, render_prediction_readiness
+from decision_support_ui import render_procurement, render_break_even
 from age_comparison import render_age_matched_comparison
 from normalized_overview import render_normalized_overview, render_tab_sales_context, normalized_component_chart, eligible_sales
 
@@ -1440,6 +1441,7 @@ with ownership_tab:
     render_tab_sales_context(complaints, DATA_DIR, selected_vehicles)
     st.divider()
     render_ownership_tab()
+    render_procurement(DATA_DIR, complaints)
 
 
 with report_tab:
@@ -1453,4 +1455,5 @@ with fleet_tab:
     render_fleet_workspace()
     st.divider()
     render_profitability()
+    render_break_even()
     render_prediction_readiness()
