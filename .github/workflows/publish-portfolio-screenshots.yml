@@ -22,7 +22,9 @@ jobs:
           set -eu
           mkdir -p portfolio/screenshots
           for name in overview data fleet about; do
-            cp "/tmp/fleetiq-capture/1440-$name.png" "portfolio/screenshots/fleetiq-$name.png"
+            source="$(find /tmp/fleetiq-capture -type f -name "1440-$name.png" -print -quit)"
+            test -n "$source"
+            cp "$source" "portfolio/screenshots/fleetiq-$name.png"
           done
           python - <<'PY'
           from pathlib import Path
