@@ -1,0 +1,39 @@
+name: Publish reviewed FleetIQ screenshots
+on:
+  push:
+    branches: [portfolio/published-screenshots]
+    paths: ['.github/workflows/publish-portfolio-screenshots.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '15938208828'
+          run-id: '47534133855'
+          github-token: ${{ github.token }}
+          path: /tmp/fleetiq-capture
+      - name: Publish selected desktop captures
+        run: |
+          set -eu
+          mkdir -p portfolio/screenshots
+          for name in overview data fleet about; do
+            cp "/tmp/fleetiq-capture/1440-$name.png" "portfolio/screenshots/fleetiq-$name.png"
+          done
+          python - <<'PY'
+          from pathlib import Path
+          import struct
+          for p in Path('portfolio/screenshots').glob('*.png'):
+              b=p.read_bytes()
+              assert b[:8]==b'\x89PNG\r\n\x1a\n'
+              print(p, struct.unpack('>II', b[16:24]), len(b))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add portfolio/screenshots
+          git diff --cached --quiet || git commit -m 'Publish recovered FleetIQ portfolio screenshots'
+          git push
