@@ -1,9 +1,9 @@
 {
-  "unique_odi_numbers": 3818,
+  "unique_odi_numbers": 3866,
   "missing_odi_numbers": 0,
   "missing_descriptions": 0,
-  "missing_mileage": 3098,
+  "missing_mileage": 3144,
   "matched_raw_models": 91,
   "review_candidates": 54,
-  "inventory_combinations": 8318
+  "inventory_combinations": 8340
 }

@@ -1,11 +1,11 @@
 {
-  "last_updated": "2026-12-08T02:08:42.379387+00:00",
+  "last_updated": "2026-12-15T10:07:51.416346+00:00",
   "source": "https://static.nhtsa.gov/odi/ffdd/cmpl/FLAT_CMPL.zip",
   "first_model_year": 2015,
   "last_model_year": 2026,
-  "rows_scanned": 2272548,
-  "matched_rows": 5474,
-  "unique_complaints": 3818,
+  "rows_scanned": 2275871,
+  "matched_rows": 5528,
+  "unique_complaints": 3866,
   "vehicle_platforms": 47,
   "review_candidates": 54
 }
