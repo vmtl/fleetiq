@@ -1,11 +1,15 @@
 vehicle,vehicle_class,model_year,complaint_count,component_records
-Chevrolet Express Cutaway,Box-truck capable chassis,2018,1,1
+Chevrolet Express Cutaway,Box-truck capable chassis,2016,2,2
+Chevrolet Express Cutaway,Box-truck capable chassis,2018,3,3
+Chevrolet Express Cutaway,Box-truck capable chassis,2019,3,3
+Chevrolet Express Cutaway,Box-truck capable chassis,2021,8,12
 Chevrolet Express Cutaway,Box-truck capable chassis,2022,3,9
-Chevrolet Express Cutaway,Box-truck capable chassis,2023,1,1
+Chevrolet Express Cutaway,Box-truck capable chassis,2023,2,3
+Chevrolet Express Cutaway,Box-truck capable chassis,2024,3,7
 Chevrolet G4500,Box-truck capable chassis,2018,1,1
 Chevrolet Low Cab Forward,Box-truck capable chassis,2016,2,4
 Chevrolet Low Cab Forward,Box-truck capable chassis,2024,1,1
-Chevrolet Medium Duty,Box-truck capable chassis,2019,11,14
+Chevrolet Medium Duty,Box-truck capable chassis,2019,10,13
 Chevrolet Medium Duty,Box-truck capable chassis,2020,1,3
 Chevrolet Medium Duty,Box-truck capable chassis,2021,6,7
 Chevrolet Medium Duty,Box-truck capable chassis,2022,1,1
@@ -17,12 +21,12 @@ Ford E-Series,Box-truck capable chassis,2017,24,33
 Ford E-Series,Box-truck capable chassis,2018,8,10
 Ford E-Series,Box-truck capable chassis,2019,9,10
 Ford E-Series,Box-truck capable chassis,2020,2,2
-Ford E-Series,Box-truck capable chassis,2021,67,101
-Ford E-Series,Box-truck capable chassis,2022,40,55
-Ford E-Series,Box-truck capable chassis,2023,21,23
-Ford E-Series,Box-truck capable chassis,2024,16,17
-Ford E-Series,Box-truck capable chassis,2025,8,11
-Ford E-Series,Box-truck capable chassis,2026,4,8
+Ford E-Series,Box-truck capable chassis,2021,70,104
+Ford E-Series,Box-truck capable chassis,2022,48,63
+Ford E-Series,Box-truck capable chassis,2023,31,33
+Ford E-Series,Box-truck capable chassis,2024,20,21
+Ford E-Series,Box-truck capable chassis,2025,10,13
+Ford E-Series,Box-truck capable chassis,2026,5,10
 Ford F-450,Box-truck capable chassis,2015,7,8
 Ford F-450,Box-truck capable chassis,2016,5,5
 Ford F-450,Box-truck capable chassis,2017,22,28
@@ -41,7 +45,7 @@ Ford F-550,Box-truck capable chassis,2017,17,25
 Ford F-550,Box-truck capable chassis,2018,8,9
 Ford F-550,Box-truck capable chassis,2019,18,23
 Ford F-550,Box-truck capable chassis,2020,21,31
-Ford F-550,Box-truck capable chassis,2021,14,18
+Ford F-550,Box-truck capable chassis,2021,15,19
 Ford F-550,Box-truck capable chassis,2022,9,15
 Ford F-550,Box-truck capable chassis,2023,1,1
 Ford F-550,Box-truck capable chassis,2024,2,5
@@ -172,15 +176,15 @@ Freightliner MT45,Delivery/step-van chassis,2024,1,2
 Freightliner MT55,Delivery/step-van chassis,2016,1,1
 Mercedes eSprinter,Electric cargo van,2024,2,3
 Chevrolet Express,Full-size cargo van,2015,8,12
-Chevrolet Express,Full-size cargo van,2016,17,22
+Chevrolet Express,Full-size cargo van,2016,15,20
 Chevrolet Express,Full-size cargo van,2017,22,32
-Chevrolet Express,Full-size cargo van,2018,11,17
-Chevrolet Express,Full-size cargo van,2019,10,12
-Chevrolet Express,Full-size cargo van,2020,17,23
-Chevrolet Express,Full-size cargo van,2021,15,20
-Chevrolet Express,Full-size cargo van,2023,3,7
-Chevrolet Express,Full-size cargo van,2024,3,7
-Chevrolet Express,Full-size cargo van,2026,1,2
+Chevrolet Express,Full-size cargo van,2018,9,15
+Chevrolet Express,Full-size cargo van,2019,6,8
+Chevrolet Express,Full-size cargo van,2020,18,24
+Chevrolet Express,Full-size cargo van,2021,7,8
+Chevrolet Express,Full-size cargo van,2022,4,6
+Chevrolet Express,Full-size cargo van,2023,2,5
+Chevrolet Express,Full-size cargo van,2026,1,1
 Ford Transit,Full-size cargo van,2015,194,275
 Ford Transit,Full-size cargo van,2016,157,217
 Ford Transit,Full-size cargo van,2017,100,135
@@ -208,7 +212,7 @@ Mercedes Sprinter,Full-size cargo van,2019,121,186
 Mercedes Sprinter,Full-size cargo van,2020,111,185
 Mercedes Sprinter,Full-size cargo van,2021,63,107
 Mercedes Sprinter,Full-size cargo van,2022,51,82
-Mercedes Sprinter,Full-size cargo van,2023,40,65
+Mercedes Sprinter,Full-size cargo van,2023,41,66
 Mercedes Sprinter,Full-size cargo van,2024,17,24
 Mercedes Sprinter,Full-size cargo van,2025,4,7
 Mercedes Sprinter,Full-size cargo van,2026,1,3
@@ -223,11 +227,11 @@ Ram ProMaster,Full-size cargo van,2015,85,123
 Ram ProMaster,Full-size cargo van,2016,48,77
 Ram ProMaster,Full-size cargo van,2017,58,94
 Ram ProMaster,Full-size cargo van,2018,40,57
-Ram ProMaster,Full-size cargo van,2019,62,80
+Ram ProMaster,Full-size cargo van,2019,63,81
 Ram ProMaster,Full-size cargo van,2020,47,71
 Ram ProMaster,Full-size cargo van,2021,122,170
 Ram ProMaster,Full-size cargo van,2022,73,109
-Ram ProMaster,Full-size cargo van,2023,104,146
-Ram ProMaster,Full-size cargo van,2024,17,24
+Ram ProMaster,Full-size cargo van,2023,105,147
+Ram ProMaster,Full-size cargo van,2024,18,25
 Ram ProMaster,Full-size cargo van,2025,7,10
 Ram ProMaster,Full-size cargo van,2026,2,2
